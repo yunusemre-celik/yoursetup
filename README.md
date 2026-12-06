@@ -14,6 +14,36 @@ I built **YourSetup** because I wanted a fast, private, invite-only hangout spac
 
 ---
 
+## Screenshots
+
+### Core Workspace & Activities
+
+| Chat, Polls & Channels | Soundboard (MyInstants & Custom Audio) |
+| --- | --- |
+| ![Main Chat Workspace](docs/screenshots/01-chat-workspace.png) | ![Soundboard](docs/screenshots/08-soundboard.png) |
+
+| Collaborative Whiteboard | Watch Together (YouTube Queue) |
+| --- | --- |
+| ![Whiteboard](docs/screenshots/06-whiteboard.png) | ![Watch Together](docs/screenshots/07-watch-together.png) |
+
+### Games Hub, Cafe Treats & Economy
+
+| Games Hub (UNO & Okey 101) | Virtual Economy & Veresiye Ledger |
+| --- | --- |
+| ![Games Hub](docs/screenshots/02-games-hub.png) | ![Economy & Ledger](docs/screenshots/05-economy-ledger.png) |
+
+| Okey 101 & Table-Side Tea | UNO Table |
+| --- | --- |
+| ![Okey 101 Table](docs/screenshots/03-okey-101.png) | ![UNO Table](docs/screenshots/04-uno-game.png) |
+
+### Custom Live Themes
+
+| Theme Customizer | Amber & Plum Theme | Emerald Forest Theme |
+| --- | --- | --- |
+| ![Theme Customizer](docs/screenshots/09-themes-modal.png) | ![Amber & Plum Theme](docs/screenshots/10-alternate-theme.png) | ![Emerald Forest Theme](docs/screenshots/11-emerald-theme.png) |
+
+---
+
 ## Features
 
 - **Real-Time Text Channels:** Markdown formatting, code blocks, spoilers, `@mentions`, message editing, pinning, search, emoji reactions, and safe link previews (with SSRF protection).
