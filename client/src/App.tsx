@@ -7,8 +7,10 @@ import type {
   DmMessage,
   Message,
   MessageReaction,
+  Okey101State,
   Poll,
   SoundItem,
+  TableCafeState,
   TypingUser,
   UnoState,
   User,
@@ -30,6 +32,9 @@ import { ScreenShareStage } from './components/ScreenShareStage';
 import { WhiteboardModal } from './components/WhiteboardModal';
 import { UnoModal } from './components/UnoModal';
 import { WatchTogetherModal } from './components/WatchTogetherModal';
+import { EconomyModal } from './components/EconomyModal';
+import { GamesHubModal } from './components/GamesHubModal';
+import { Okey101Modal } from './components/Okey101Modal';
 
 function maybeShowDesktopNotification(title: string, body: string) {
   if (typeof Notification === 'undefined') return;
@@ -67,6 +72,8 @@ export function App() {
   const [unreadChannels, setUnreadChannels] = useState<Set<number>>(new Set());
 
   const [unoState, setUnoState] = useState<UnoState | null>(null);
+  const [okeyState, setOkeyState] = useState<Okey101State | null>(null);
+  const [cafeByTable, setCafeByTable] = useState<Record<string, TableCafeState>>({});
   const [watchState, setWatchState] = useState<WatchState | null>(null);
 
   const [dmsByUser, setDmsByUser] = useState<Record<number, DmMessage[]>>({});
@@ -84,7 +91,10 @@ export function App() {
   const [soundboardOpen, setSoundboardOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [gamesHubOpen, setGamesHubOpen] = useState(false);
   const [unoOpen, setUnoOpen] = useState(false);
+  const [okeyOpen, setOkeyOpen] = useState(false);
+  const [economyOpen, setEconomyOpen] = useState(false);
   const [watchOpen, setWatchOpen] = useState(false);
   const [whiteboardOpen, setWhiteboardOpen] = useState(false);
 
@@ -222,12 +232,23 @@ export function App() {
       setUnoState(state);
     });
 
+    s.on('okey:state', (state: Okey101State) => {
+      setOkeyState(state);
+    });
+
+    s.on('cafe:state', (state: TableCafeState) => {
+      setCafeByTable((prev) => ({ ...prev, [state.tableId]: state }));
+    });
+
     s.on('watch:state', (state: WatchState) => {
       setWatchState(state);
     });
 
     s.on('connect', () => {
       s.emit('uno:get');
+      s.emit('okey:get');
+      s.emit('cafe:get', { tableId: 'uno' });
+      s.emit('cafe:get', { tableId: 'okey101' });
       s.emit('watch:get');
     });
 
@@ -674,11 +695,12 @@ export function App() {
           onOpenProfileModal={() => setProfileModalOpen(true)}
           onOpenAdminModal={() => setAdminModalOpen(true)}
           onOpenSoundboard={() => setSoundboardOpen(true)}
-          onOpenUno={() => setUnoOpen(true)}
+          onOpenUno={() => setGamesHubOpen(true)}
           onOpenWatch={() => setWatchOpen(true)}
           onOpenWhiteboard={() => setWhiteboardOpen(true)}
-          unoActive={unoState?.status === 'playing'}
-          unoPlayerCount={unoState?.players.length ?? 0}
+          onOpenEconomy={() => setEconomyOpen(true)}
+          unoActive={unoState?.status === 'playing' || okeyState?.status === 'playing'}
+          unoPlayerCount={(unoState?.players.length ?? 0) + (okeyState?.players.length ?? 0)}
           watchPlaying={Boolean(watchState?.playing && watchState?.currentItemId)}
           onLogout={() => void handleLogout()}
         />
@@ -710,11 +732,12 @@ export function App() {
               onOpenProfileModal={() => setProfileModalOpen(true)}
               onOpenAdminModal={() => setAdminModalOpen(true)}
               onOpenSoundboard={() => setSoundboardOpen(true)}
-              onOpenUno={() => setUnoOpen(true)}
+              onOpenUno={() => setGamesHubOpen(true)}
               onOpenWatch={() => setWatchOpen(true)}
               onOpenWhiteboard={() => setWhiteboardOpen(true)}
-              unoActive={unoState?.status === 'playing'}
-              unoPlayerCount={unoState?.players.length ?? 0}
+              onOpenEconomy={() => setEconomyOpen(true)}
+              unoActive={unoState?.status === 'playing' || okeyState?.status === 'playing'}
+              unoPlayerCount={(unoState?.players.length ?? 0) + (okeyState?.players.length ?? 0)}
               watchPlaying={Boolean(watchState?.playing && watchState?.currentItemId)}
               onLogout={() => void handleLogout()}
               onCloseMobile={() => setMobileChannelsOpen(false)}
@@ -876,12 +899,39 @@ export function App() {
         />
       )}
 
+      <GamesHubModal
+        open={gamesHubOpen}
+        onClose={() => setGamesHubOpen(false)}
+        unoState={unoState}
+        okeyState={okeyState}
+        onOpenUno={() => setUnoOpen(true)}
+        onOpenOkey={() => setOkeyOpen(true)}
+        onOpenEconomy={() => setEconomyOpen(true)}
+        userBalance={user.balance}
+      />
+
       <UnoModal
         open={unoOpen}
         onClose={() => setUnoOpen(false)}
         socket={socket}
         currentUserId={user.id}
         unoState={unoState}
+        cafeState={cafeByTable['uno'] ?? null}
+      />
+
+      <Okey101Modal
+        open={okeyOpen}
+        onClose={() => setOkeyOpen(false)}
+        socket={socket}
+        currentUserId={user.id}
+        okeyState={okeyState}
+        cafeState={cafeByTable['okey101'] ?? null}
+      />
+
+      <EconomyModal
+        open={economyOpen}
+        onClose={() => setEconomyOpen(false)}
+        currentUserId={user.id}
       />
 
       <WatchTogetherModal

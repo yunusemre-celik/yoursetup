@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -20,6 +21,7 @@ export interface UserRow {
   display_name: string | null;
   status: string;
   custom_status: string;
+  balance: number;
 }
 
 export interface PublicUser {
@@ -30,6 +32,32 @@ export interface PublicUser {
   isAdmin: boolean;
   status: UserStatus;
   customStatus: string;
+  balance: number;
+  createdAt: string;
+}
+
+export interface InviteRecord {
+  id: number;
+  label: string;
+  createdBy: number;
+  createdByUsername: string;
+  expiresAt: string;
+  usedBy: number | null;
+  usedByUsername: string | null;
+  usedAt: string | null;
+  revoked: boolean;
+  createdAt: string;
+  status: 'active' | 'used' | 'revoked' | 'expired';
+}
+
+export interface LedgerTransaction {
+  id: number;
+  userId: number;
+  username: string;
+  displayName: string;
+  amount: number;
+  reason: string;
+  description: string;
   createdAt: string;
 }
 
@@ -134,6 +162,7 @@ export function toPublicUser(row: UserRow): PublicUser {
     isAdmin: row.is_admin === 1,
     status: normalizeStatus(row.status),
     customStatus: row.custom_status ?? '',
+    balance: typeof row.balance === 'number' ? row.balance : 500,
     createdAt: row.created_at,
   };
 }
@@ -161,7 +190,8 @@ export function createDb(dbPath: string, defaultInviteCode?: string): AppDb {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       display_name TEXT,
       status TEXT NOT NULL DEFAULT 'online',
-      custom_status TEXT NOT NULL DEFAULT ''
+      custom_status TEXT NOT NULL DEFAULT '',
+      balance INTEGER NOT NULL DEFAULT 500
     );
 
     CREATE TABLE IF NOT EXISTS channels (
@@ -197,6 +227,9 @@ export function createDb(dbPath: string, defaultInviteCode?: string): AppDb {
   }
   if (!userCols.has('custom_status')) {
     db.exec("ALTER TABLE users ADD COLUMN custom_status TEXT NOT NULL DEFAULT '';");
+  }
+  if (!userCols.has('balance')) {
+    db.exec('ALTER TABLE users ADD COLUMN balance INTEGER NOT NULL DEFAULT 500;');
   }
 
   const msgCols = getColumnNames(db, 'messages');
@@ -263,6 +296,33 @@ export function createDb(dbPath: string, defaultInviteCode?: string): AppDb {
       option_index INTEGER NOT NULL,
       PRIMARY KEY (poll_id, user_id)
     );
+
+    CREATE TABLE IF NOT EXISTS invites (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token_hash TEXT NOT NULL UNIQUE,
+      label TEXT NOT NULL DEFAULT '',
+      created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL,
+      used_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      used_at TEXT,
+      revoked INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_invites_token_hash
+      ON invites(token_hash);
+
+    CREATE TABLE IF NOT EXISTS ledger_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      amount INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      description TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_ledger_user_id
+      ON ledger_transactions(user_id, id DESC);
   `);
 
   const soundboardCols = getColumnNames(db, 'soundboard');
@@ -335,7 +395,7 @@ export function getAllChannels(db: AppDb): Channel[] {
 }
 
 export const USER_SELECT_COLS =
-  'id, username, password_hash, avatar_color, is_admin, created_at, display_name, status, custom_status';
+  'id, username, password_hash, avatar_color, is_admin, created_at, display_name, status, custom_status, balance';
 
 export function getUserById(db: AppDb, userId: number): PublicUser | null {
   const row = db
@@ -689,4 +749,138 @@ export function getChannelPolls(db: AppDb, channelId: number): Poll[] {
     )
     .all(channelId) as unknown as PollRow[];
   return rows.map((r) => hydratePoll(db, r));
+}
+
+export function hashInviteToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function createSingleUseInvite(
+  db: AppDb,
+  createdBy: number,
+  label = '',
+  expiresInHours = 24
+): { id: number; token: string; expiresAt: string } {
+  const token = crypto.randomBytes(24).toString('base64url');
+  const tokenHash = hashInviteToken(token);
+  const clampedHours = Math.max(1, Math.min(168, Math.floor(expiresInHours)));
+  const expiresAt = new Date(Date.now() + clampedHours * 3600_000).toISOString();
+  const cleanLabel = label.trim().slice(0, 48);
+
+  const info = db
+    .prepare(
+      'INSERT INTO invites (token_hash, label, created_by, expires_at) VALUES (?, ?, ?, ?)'
+    )
+    .run(tokenHash, cleanLabel, createdBy, expiresAt);
+
+  return {
+    id: Number(info.lastInsertRowid),
+    token,
+    expiresAt,
+  };
+}
+
+export function findValidInviteByToken(
+  db: AppDb,
+  token: string
+): { id: number; label: string; expiresAt: string } | null {
+  const trimmed = token.trim();
+  if (!trimmed || trimmed.length > 128) return null;
+  const tokenHash = hashInviteToken(trimmed);
+  const row = db
+    .prepare(
+      `SELECT id, label, expires_at, used_by, revoked
+       FROM invites
+       WHERE token_hash = ?`
+    )
+    .get(tokenHash) as
+    | {
+        id: number;
+        label: string;
+        expires_at: string;
+        used_by: number | null;
+        revoked: number;
+      }
+    | undefined;
+
+  if (!row) return null;
+  if (row.revoked === 1 || row.used_by !== null) return null;
+  if (Date.parse(row.expires_at) <= Date.now()) return null;
+
+  return {
+    id: row.id,
+    label: row.label,
+    expiresAt: row.expires_at,
+  };
+}
+
+export function consumeInviteToken(
+  db: AppDb,
+  inviteId: number,
+  usedByUserId: number
+): boolean {
+  const info = db
+    .prepare(
+      `UPDATE invites
+       SET used_by = ?, used_at = datetime('now')
+       WHERE id = ? AND used_by IS NULL AND revoked = 0`
+    )
+    .run(usedByUserId, inviteId);
+  return info.changes > 0;
+}
+
+export function revokeInvite(db: AppDb, inviteId: number): boolean {
+  const info = db
+    .prepare(
+      'UPDATE invites SET revoked = 1 WHERE id = ? AND used_by IS NULL AND revoked = 0'
+    )
+    .run(inviteId);
+  return info.changes > 0;
+}
+
+export function listInvites(db: AppDb): InviteRecord[] {
+  const rows = db
+    .prepare(
+      `SELECT i.id, i.label, i.created_by, c.username as created_by_username,
+              i.expires_at, i.used_by, u.username as used_by_username,
+              i.used_at, i.revoked, i.created_at
+       FROM invites i
+       JOIN users c ON c.id = i.created_by
+       LEFT JOIN users u ON u.id = i.used_by
+       ORDER BY i.id DESC
+       LIMIT 50`
+    )
+    .all() as unknown as Array<{
+    id: number;
+    label: string;
+    created_by: number;
+    created_by_username: string;
+    expires_at: string;
+    used_by: number | null;
+    used_by_username: string | null;
+    used_at: string | null;
+    revoked: number;
+    created_at: string;
+  }>;
+
+  const now = Date.now();
+  return rows.map((r) => {
+    let status: InviteRecord['status'] = 'active';
+    if (r.used_by !== null) status = 'used';
+    else if (r.revoked === 1) status = 'revoked';
+    else if (Date.parse(r.expires_at) <= now) status = 'expired';
+    return {
+      id: r.id,
+      label: r.label,
+      createdBy: r.created_by,
+      createdByUsername: r.created_by_username,
+      expiresAt: r.expires_at,
+      usedBy: r.used_by,
+      usedByUsername: r.used_by_username,
+      usedAt: r.used_at,
+      revoked: r.revoked === 1,
+      createdAt: r.created_at,
+      status,
+    };
+  });
 }

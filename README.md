@@ -10,7 +10,7 @@ No bloat, no subscription paywalls for soundboard or screen sharing, and 100% ow
 
 Most chat & voice apps either get heavier every month, lock fun group features behind monthly subscriptions, or store all your private conversations on someone else's servers.
 
-I built **YourSetup** because I wanted a fast, private, invite-only hangout space for a small group of friends (2–12 people) that runs comfortably on a single affordable VPS — with crisp low-latency voice chat, screen sharing, a shared soundboard, Watch Together, a whiteboard, and even built-in UNO.
+I built **YourSetup** because I wanted a fast, private, invite-only hangout space for a small group of friends (2–12 people) that runs comfortably on a single affordable VPS — with crisp low-latency voice chat, screen sharing, a shared soundboard, Watch Together, a whiteboard, a built-in Games Hub (UNO & Okey 101), table-side cafe treats, and a virtual ledger economy.
 
 ---
 
@@ -22,7 +22,9 @@ I built **YourSetup** because I wanted a fast, private, invite-only hangout spac
 - **Soundboard:** Upload custom audio clips or import directly from MyInstants and play them live in voice channels.
 - **Watch Together:** Synchronized YouTube playback queue for the whole group.
 - **Collaborative Whiteboard:** Real-time shared drawing canvas.
-- **Built-in UNO:** Play UNO directly inside the app with real-time turn sync.
+- **Games Hub (UNO & Okey 101):** Play UNO and Turkish Okey 101 directly inside the app on pixel-art tables with real-time turn sync, smart bots for solo or multiplayer play, tactile drag-and-drop tile rack shifting, and synthesized Bakelite tile & table sound effects.
+- **Table-Side Cafe & İkram:** Order and send virtual treats (tea, coffee, snacks) directly to players at UNO and Okey 101 tables, complete with coaster animations and synchronized pouring/stirring/sipping sound effects.
+- **Virtual Economy & Veresiye Ledger:** Persistent virtual balances (`₺`), game stakes and payouts, cafe orders, a server leaderboard, and full transaction history stored in SQLite.
 - **Polls:** Create and vote on polls right inside text channels.
 - **Profiles, Themes & Admin Panel:** Custom display names, avatar colors, statuses, UI themes, invite-code rotation, password resets, and user management.
 - **Single-File Database:** Uses built-in SQLite (`node:sqlite`) — zero external database servers to manage.

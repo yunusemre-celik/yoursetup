@@ -5,8 +5,9 @@
   --hz-bg-sidebar: #2B2D31;
   --hz-bg-chat: #313338;
   --hz-bg-panel: #232428;
-  --hz-bg-input: #383A40;
   --hz-bg-hover: #35373C;
+  --hz-bg-active: #404249;
+  --hz-bg-input: #383A40;
   --hz-accent: #5865F2;
   --hz-accent-hover: #4752C4;
 }
@@ -18,12 +19,112 @@
     height: 100%;
     margin: 0;
     padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--hz-bg-chat);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #DBDEE1;
   }
 }
 
-/* Discord-like subtle scrollbars */
+.font-pixel {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixel-crisp {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* Pixel-art Kıraathane Animations */
+@keyframes hz-card-fly {
+  0% {
+    opacity: 0.2;
+    transform: translateY(72px) scale(0.75) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.06) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(var(--card-rot, 0deg));
+  }
+}
+
+@keyframes hz-card-draw {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hz-plate-swap {
+  0% {
+    opacity: 0;
+    transform: translateX(28px) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-3px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes hz-sip-tilt {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  40% {
+    transform: rotate(-16deg) translateY(-5px);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes hz-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+.animate-card-fly {
+  animation: hz-card-fly 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-card-draw {
+  animation: hz-card-draw 0.25s ease-out forwards;
+}
+
+.animate-plate-swap {
+  animation: hz-plate-swap 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sip-tilt {
+  animation: hz-sip-tilt 0.32s ease-in-out;
+}
+
+.animate-steam {
+  animation: hz-steam-rise 1.9s steps(5, end) infinite;
+}
+
+/* Custom thin dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -32,8 +133,8 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--hz-bg-rail);
-  border-radius: 9999px;
+  background: #1a1b1e;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #111214;

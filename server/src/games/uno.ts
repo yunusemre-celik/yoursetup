@@ -30,6 +30,7 @@ export interface UnoPlayerInfo {
   username: string;
   displayName: string;
   avatarColor: string;
+  isBot?: boolean;
 }
 
 export interface UnoPlayer extends UnoPlayerInfo {
@@ -42,6 +43,18 @@ export interface UnoPublicPlayer extends UnoPlayerInfo {
   saidUno: boolean;
 }
 
+export interface UnoSettlement {
+  winnerId: number;
+  winnerName: string;
+  winnerReward: number;
+  winnerNewBalance: number;
+  loserId: number | null;
+  loserName: string | null;
+  tabPaid: number;
+  loserNewBalance: number | null;
+  tabSummary: string;
+}
+
 export interface UnoPublicState {
   status: 'lobby' | 'playing' | 'finished';
   players: UnoPublicPlayer[];
@@ -52,10 +65,27 @@ export interface UnoPublicState {
   currentTurnUserId: number | null;
   activeColor: UnoColor;
   topCard: UnoCard | null;
+  discardHistory: UnoCard[];
+  lastPlayedBy: number | null;
   drawPileCount: number;
   pendingDraw: number;
   winnerId: number | null;
+  loserId: number | null;
+  handScores: Record<number, number>;
+  settlement: UnoSettlement | null;
   lastAction: string;
+}
+
+export function calculateUnoCardPoints(card: UnoCard): number {
+  if (card.value === 'wild' || card.value === 'wild4') return 50;
+  if (card.value === 'skip' || card.value === 'reverse' || card.value === 'draw2') return 20;
+  return Number(card.value) || 0;
+}
+
+export function calculateHandPoints(hand: UnoCard[]): number {
+  let total = 0;
+  for (const c of hand) total += calculateUnoCardPoints(c);
+  return total;
 }
 
 export const UNO_COLORS: readonly UnoColor[] = ['red', 'blue', 'green', 'yellow'];
@@ -112,6 +142,14 @@ function shuffle<T>(arr: T[]): T[] {
   return arr;
 }
 
+const UNO_BOT_PROFILES = [
+  { username: 'bot_osman', displayName: 'Kahveci Osman (Bot)', avatarColor: '#D97706' },
+  { username: 'bot_huseyin', displayName: 'Çaycı Hüseyin (Bot)', avatarColor: '#059669' },
+  { username: 'bot_kemal', displayName: 'Usta Kemal (Bot)', avatarColor: '#2563EB' },
+  { username: 'bot_mehmet', displayName: 'Dayı Mehmet (Bot)', avatarColor: '#9333EA' },
+  { username: 'bot_ali', displayName: 'Tostçu Ali (Bot)', avatarColor: '#DC2626' },
+];
+
 export class UnoGame {
   status: 'lobby' | 'playing' | 'finished' = 'lobby';
   players: UnoPlayer[] = [];
@@ -123,6 +161,10 @@ export class UnoGame {
   drawPile: UnoCard[] = [];
   pendingDraw = 0;
   winnerId: number | null = null;
+  loserId: number | null = null;
+  lastPlayedBy: number | null = null;
+  handScores: Record<number, number> = {};
+  settlement: UnoSettlement | null = null;
   lastAction = '';
 
   join(user: UnoPlayerInfo): { ok: boolean; error?: string } {
@@ -142,6 +184,89 @@ export class UnoGame {
     });
     this.lastAction = `${user.displayName} lobiye katıldı.`;
     return { ok: true };
+  }
+
+  addBot(): { ok: boolean; error?: string } {
+    if (this.status !== 'lobby') {
+      return { ok: false, error: 'Oyun devam ederken bot eklenemez.' };
+    }
+    if (this.players.length >= 6) {
+      return { ok: false, error: 'Oda dolu (en fazla 6 oyuncu).' };
+    }
+    const existingBotIds = new Set(this.players.filter((p) => p.isBot).map((p) => p.userId));
+    let botId = -1;
+    while (existingBotIds.has(botId)) botId -= 1;
+    const profile = UNO_BOT_PROFILES[(Math.abs(botId) - 1) % UNO_BOT_PROFILES.length];
+    this.players.push({
+      userId: botId,
+      username: profile.username,
+      displayName: profile.displayName,
+      avatarColor: profile.avatarColor,
+      isBot: true,
+      hand: [],
+      saidUno: false,
+    });
+    this.lastAction = `🤖 ${profile.displayName} masaya oturdu.`;
+    return { ok: true };
+  }
+
+  removeBot(): { ok: boolean; error?: string } {
+    if (this.status !== 'lobby') {
+      return { ok: false, error: 'Oyun devam ederken bot çıkarılamaz.' };
+    }
+    for (let i = this.players.length - 1; i >= 0; i--) {
+      if (this.players[i].isBot) {
+        const [removed] = this.players.splice(i, 1);
+        this.lastAction = `🤖 ${removed.displayName} masadan kalktı.`;
+        return { ok: true };
+      }
+    }
+    return { ok: false, error: 'Çıkarılacak bot yok.' };
+  }
+
+  isCurrentTurnBot(): boolean {
+    if (this.status !== 'playing') return false;
+    return Boolean(this.players[this.currentTurnIndex]?.isBot);
+  }
+
+  playBotTurn(): { ok: boolean; finished?: boolean } {
+    if (!this.isCurrentTurnBot()) return { ok: false };
+    const bot = this.players[this.currentTurnIndex];
+    const topCard = this.getTopCard();
+    if (!topCard) return { ok: false };
+
+    const playable = bot.hand.filter((card) => {
+      if (this.pendingDraw > 0) {
+        if (!this.stacking) return false;
+        if (topCard.value === 'draw2') return card.value === 'draw2' || card.value === 'wild4';
+        if (topCard.value === 'wild4') return card.value === 'wild4';
+        return false;
+      }
+      return card.color === 'wild' || card.color === this.activeColor || card.value === topCard.value;
+    });
+
+    if (playable.length === 0) {
+      const dr = this.drawCard(bot.userId);
+      return { ok: dr.ok, finished: false };
+    }
+
+    // Prefer colored card over wild when possible
+    const chosen = playable.find((c) => c.color !== 'wild') ?? playable[0];
+    let chosenColor: UnoColor | undefined;
+    if (chosen.color === 'wild') {
+      const counts: Record<UnoColor, number> = { red: 0, blue: 0, green: 0, yellow: 0 };
+      for (const c of bot.hand) {
+        if (c.color !== 'wild' && c.id !== chosen.id) counts[c.color] += 1;
+      }
+      chosenColor = (UNO_COLORS.slice().sort((a, b) => counts[b] - counts[a])[0]) ?? 'red';
+    }
+
+    if (bot.hand.length === 2) {
+      this.callUno(bot.userId);
+    }
+
+    const res = this.playCard(bot.userId, chosen.id, chosenColor);
+    return { ok: res.ok, finished: this.status === 'finished' };
   }
 
   leave(userId: number): { ok: boolean } {
@@ -192,7 +317,7 @@ export class UnoGame {
   }
 
   start(requesterId: number): { ok: boolean; error?: string } {
-    if (this.status !== 'lobby') {
+    if (this.status !== 'lobby' && this.status !== 'finished') {
       return { ok: false, error: 'Oyun zaten başlamış.' };
     }
     if (!this.players.some((p) => p.userId === requesterId)) {
@@ -307,12 +432,31 @@ export class UnoGame {
 
     currentPlayer.hand.splice(cardIdx, 1);
     this.discardPile.push(card);
+    this.lastPlayedBy = currentPlayer.userId;
     this.activeColor = card.color === 'wild' ? chosenColor! : card.color;
 
     if (currentPlayer.hand.length === 0) {
       this.status = 'finished';
       this.winnerId = currentPlayer.userId;
       this.pendingDraw = 0;
+      this.handScores = {};
+      let worstPlayer: UnoPlayer | null = null;
+      let worstPoints = -1;
+      for (const p of this.players) {
+        const pts = calculateHandPoints(p.hand);
+        this.handScores[p.userId] = pts;
+        if (p.userId !== currentPlayer.userId) {
+          if (
+            !worstPlayer ||
+            pts > worstPoints ||
+            (pts === worstPoints && p.hand.length > worstPlayer.hand.length)
+          ) {
+            worstPlayer = p;
+            worstPoints = pts;
+          }
+        }
+      }
+      this.loserId = worstPlayer ? worstPlayer.userId : null;
       this.lastAction = `🎉 ${currentPlayer.displayName} UNO'yu kazandı!`;
       return { ok: true };
     }
@@ -428,6 +572,10 @@ export class UnoGame {
     this.drawPile = [];
     this.pendingDraw = 0;
     this.winnerId = null;
+    this.loserId = null;
+    this.lastPlayedBy = null;
+    this.handScores = {};
+    this.settlement = null;
     for (const p of this.players) {
       p.hand = [];
       p.saidUno = false;
@@ -447,6 +595,7 @@ export class UnoGame {
         username: p.username,
         displayName: p.displayName,
         avatarColor: p.avatarColor,
+        isBot: Boolean(p.isBot),
         cardCount: p.hand.length,
         saidUno: p.saidUno,
       })),
@@ -457,9 +606,14 @@ export class UnoGame {
       currentTurnUserId: current ? current.userId : null,
       activeColor: this.activeColor,
       topCard: this.getTopCard(),
+      discardHistory: this.discardPile.slice(-5),
+      lastPlayedBy: this.lastPlayedBy,
       drawPileCount: this.drawPile.length,
       pendingDraw: this.pendingDraw,
       winnerId: this.winnerId,
+      loserId: this.loserId,
+      handScores: { ...this.handScores },
+      settlement: this.settlement ? { ...this.settlement } : null,
       lastAction: this.lastAction,
     };
   }

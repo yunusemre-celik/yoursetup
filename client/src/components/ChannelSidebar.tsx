@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ConnectionState } from 'livekit-client';
 import {
   Check,
+  Coffee,
   Gamepad2,
   Hash,
   HeadphoneOff,
@@ -48,6 +49,7 @@ interface ChannelSidebarProps {
   onOpenUno: () => void;
   onOpenWatch: () => void;
   onOpenWhiteboard: () => void;
+  onOpenEconomy: () => void;
   unoActive?: boolean;
   unoPlayerCount?: number;
   watchPlaying?: boolean;
@@ -87,6 +89,7 @@ export function ChannelSidebar({
   onOpenUno,
   onOpenWatch,
   onOpenWhiteboard,
+  onOpenEconomy,
   unoActive = false,
   unoPlayerCount = 0,
   watchPlaying = false,
@@ -497,7 +500,7 @@ export function ChannelSidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Gamepad2 className="w-4 h-4 shrink-0 text-[var(--hz-accent)]" />
-                <span className="truncate">Oyunlar (UNO)</span>
+                <span className="truncate">Oyunlar (UNO · 101)</span>
               </span>
               {(unoActive || unoPlayerCount > 0) && (
                 <span className="flex items-center gap-1 text-[10px] font-bold bg-[#23A55A]/20 text-[#57F287] px-1.5 py-0.5 rounded-full shrink-0">
@@ -537,6 +540,29 @@ export function ChannelSidebar({
               <span className="flex items-center gap-2 min-w-0">
                 <Palette className="w-4 h-4 shrink-0 text-[#FAA61A]" />
                 <span className="truncate">Çizim Tahtası</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onOpenEconomy();
+                onCloseMobile?.();
+              }}
+              className="w-full flex items-center justify-between rounded-md px-2 py-1.5 text-sm font-medium text-[#949BA4] hover:bg-[var(--hz-bg-hover)] hover:text-white transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <Coffee className="w-4 h-4 shrink-0 text-[#E5A93C]" />
+                <span className="truncate">Veresiye Defteri</span>
+              </span>
+              <span
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 font-mono ${
+                  currentUser.balance < 0
+                    ? 'bg-[#DA373C]/25 text-[#FA777C]'
+                    : 'bg-[#23A55A]/20 text-[#57F287]'
+                }`}
+              >
+                {currentUser.balance} ₺
               </span>
             </button>
           </div>

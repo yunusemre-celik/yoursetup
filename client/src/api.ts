@@ -1,6 +1,9 @@
 import type {
+  CafeMenuItem,
   Channel,
   DmMessage,
+  LeaderboardEntry,
+  LedgerTransaction,
   LinkPreview,
   Message,
   MessageReaction,
@@ -170,4 +173,12 @@ export const api = {
     apiFetch<{ ok: boolean }>(`/api/polls/${pollId}`, {
       method: 'DELETE',
     }),
+
+  getEconomyMenu: () => apiFetch<{ menu: CafeMenuItem[] }>('/api/economy/menu'),
+  getEconomyLeaderboard: () =>
+    apiFetch<{ entries: LeaderboardEntry[]; recentTransactions: LedgerTransaction[] }>(
+      '/api/economy/leaderboard'
+    ),
+  getMyLedger: () =>
+    apiFetch<{ balance: number; transactions: LedgerTransaction[] }>('/api/economy/me'),
 };

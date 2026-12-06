@@ -17,6 +17,13 @@ import {
 } from './db.js';
 import { resolveUserFromCookie, SESSION_COOKIE_NAME } from './auth.js';
 import { isValidUnoColor, UnoGame } from './games/uno.js';
+import { Okey101Game } from './games/okey101.js';
+import {
+  applyTransaction,
+  calculateWinReward,
+  isValidCafeItemId,
+  TableCafeState,
+} from './economy.js';
 
 export interface VoiceMember {
   userId: number;
@@ -153,6 +160,235 @@ export function attachSocketServer(
 
   // In-memory activity states (zero disk)
   const unoGame = new UnoGame();
+  const okeyGame = new Okey101Game();
+  const cafeTables = new Map<string, TableCafeState>([
+    ['uno', new TableCafeState('uno')],
+    ['okey101', new TableCafeState('okey101')],
+  ]);
+  let unoBotTimer: ReturnType<typeof setTimeout> | null = null;
+  let okeyBotTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function getCafeTable(tableId: unknown): TableCafeState {
+    const key = typeof tableId === 'string' && cafeTables.has(tableId) ? tableId : 'uno';
+    return cafeTables.get(key)!;
+  }
+
+  type TableSfxKind =
+    | 'tile_pickup'
+    | 'tile_clack'
+    | 'tile_draw'
+    | 'tile_discard'
+    | 'tile_open'
+    | 'tile_layoff'
+    | 'cafe_order'
+    | 'cafe_consume';
+
+  function emitTableSfx(payload: {
+    tableId: 'okey101' | 'uno';
+    kind: TableSfxKind;
+    itemId?: string;
+    byUserId?: number;
+  }): void {
+    io.emit('table:sfx', payload);
+  }
+
+  function broadcastCafeState(tableId = 'uno'): void {
+    io.emit('cafe:state', getCafeTable(tableId).getPublicState());
+  }
+
+  function settleUnoIfFinished(): void {
+    if (unoGame.status !== 'finished' || unoGame.winnerId === null || unoGame.settlement) return;
+    const cafe = getCafeTable('uno');
+    const winnerPlayer = unoGame.players.find((p) => p.userId === unoGame.winnerId);
+    const loserPlayer =
+      unoGame.loserId !== null
+        ? unoGame.players.find((p) => p.userId === unoGame.loserId)
+        : undefined;
+    const reward = calculateWinReward(unoGame.players.length);
+
+    let winnerNewBalance = 0;
+    if (winnerPlayer && !winnerPlayer.isBot) {
+      winnerNewBalance = applyTransaction(
+        db,
+        unoGame.winnerId,
+        reward,
+        'uno_win',
+        `UNO galibiyeti (${unoGame.players.length} kişi)`
+      );
+    }
+
+    let tabPaid = 0;
+    let loserNewBalance: number | null = null;
+    const tabSummary = cafe.summarizeTab();
+    if (loserPlayer && !loserPlayer.isBot && cafe.totalTab > 0) {
+      tabPaid = cafe.totalTab;
+      loserNewBalance = applyTransaction(
+        db,
+        loserPlayer.userId,
+        -tabPaid,
+        'uno_tab_loss',
+        `UNO masa adisyonu (${tabSummary})`
+      );
+    } else if (loserPlayer && !loserPlayer.isBot) {
+      const lu = getUserById(db, loserPlayer.userId);
+      loserNewBalance = lu?.balance ?? null;
+    }
+
+    unoGame.settlement = {
+      winnerId: unoGame.winnerId,
+      winnerName: winnerPlayer?.displayName ?? 'Kazanan',
+      winnerReward: winnerPlayer?.isBot ? 0 : reward,
+      winnerNewBalance,
+      loserId: loserPlayer?.userId ?? null,
+      loserName: loserPlayer?.displayName ?? null,
+      tabPaid,
+      loserNewBalance,
+      tabSummary,
+    };
+    io.emit('users:update', getAllPublicUsers(db));
+  }
+
+  function scheduleUnoBotIfNeeded(): void {
+    if (unoBotTimer) {
+      clearTimeout(unoBotTimer);
+      unoBotTimer = null;
+    }
+    if (!unoGame.isCurrentTurnBot()) return;
+    unoBotTimer = setTimeout(() => {
+      unoBotTimer = null;
+      if (!unoGame.isCurrentTurnBot()) return;
+      const res = unoGame.playBotTurn();
+      if (res.ok) {
+        if (unoGame.status === 'finished') settleUnoIfFinished();
+        broadcastUnoState();
+        scheduleUnoBotIfNeeded();
+      }
+    }, 850);
+  }
+
+  function broadcastOkeyState(): void {
+    for (const sock of io.sockets.sockets.values()) {
+      const authed = (sock.data as { user?: PublicUser }).user;
+      if (!authed) continue;
+      sock.emit('okey:state', okeyGame.getPublicStateFor(authed.id));
+    }
+  }
+
+  function settleOkeyIfFinished(): void {
+    if (okeyGame.status !== 'finished' || okeyGame.winnerId === null || okeyGame.settlement) return;
+    const cafe = getCafeTable('okey101');
+    const winnerPlayer = okeyGame.players.find((p) => p.userId === okeyGame.winnerId);
+    const loserPlayer =
+      okeyGame.loserId !== null
+        ? okeyGame.players.find((p) => p.userId === okeyGame.loserId)
+        : undefined;
+    const reward = calculateWinReward(okeyGame.players.length);
+
+    let winnerNewBalance: number | null = null;
+    if (winnerPlayer && !winnerPlayer.isBot) {
+      winnerNewBalance = applyTransaction(
+        db,
+        okeyGame.winnerId,
+        reward,
+        'okey101_win',
+        `Okey 101 galibiyeti (${okeyGame.players.length} kişi)`
+      );
+    }
+
+    let tabPaid = 0;
+    let loserNewBalance: number | null = null;
+    const tabSummary = cafe.summarizeTab();
+    if (loserPlayer && !loserPlayer.isBot && cafe.totalTab > 0) {
+      tabPaid = cafe.totalTab;
+      loserNewBalance = applyTransaction(
+        db,
+        loserPlayer.userId,
+        -tabPaid,
+        'okey101_tab_loss',
+        `Okey 101 masa adisyonu (${tabSummary})`
+      );
+    } else if (loserPlayer && !loserPlayer.isBot) {
+      const lu = getUserById(db, loserPlayer.userId);
+      loserNewBalance = lu?.balance ?? null;
+    }
+
+    okeyGame.settlement = {
+      winnerId: okeyGame.winnerId,
+      winnerName: winnerPlayer?.displayName ?? 'Kazanan',
+      winnerIsBot: Boolean(winnerPlayer?.isBot),
+      winnerReward: winnerPlayer?.isBot ? 0 : reward,
+      winnerNewBalance,
+      loserId: loserPlayer?.userId ?? null,
+      loserName: loserPlayer?.displayName ?? null,
+      loserIsBot: Boolean(loserPlayer?.isBot),
+      tabPaid,
+      loserNewBalance,
+      tabSummary,
+    };
+    io.emit('users:update', getAllPublicUsers(db));
+  }
+
+  function scheduleOkeyBotIfNeeded(): void {
+    if (okeyBotTimer) {
+      clearTimeout(okeyBotTimer);
+      okeyBotTimer = null;
+    }
+    if (!okeyGame.isCurrentTurnBot()) return;
+    okeyBotTimer = setTimeout(() => {
+      okeyBotTimer = null;
+      if (!okeyGame.isCurrentTurnBot()) return;
+
+      const bot = okeyGame.players[okeyGame.currentTurnIndex];
+      const botId = bot?.userId;
+      const hadDraw = okeyGame.turnPhase === 'draw';
+      const meldsBefore = okeyGame.tableMelds.length;
+      const meldTilesBefore = okeyGame.tableMelds.reduce((sum, m) => sum + m.tiles.length, 0);
+      const discardsBefore = bot?.discardPile.length ?? 0;
+
+      const res = okeyGame.playBotTurn();
+      if (res.ok) {
+        const meldsAfter = okeyGame.tableMelds.length;
+        const meldTilesAfter = okeyGame.tableMelds.reduce((sum, m) => sum + m.tiles.length, 0);
+        const didOpen = meldsAfter > meldsBefore;
+        const newMeldsTileCount = okeyGame.tableMelds
+          .slice(meldsBefore)
+          .reduce((sum, m) => sum + m.tiles.length, 0);
+        const didLayoff = meldTilesAfter - newMeldsTileCount > meldTilesBefore;
+        const didDiscard = (bot?.discardPile.length ?? 0) > discardsBefore;
+
+        const botSfxQueue: Array<{ kind: TableSfxKind; delayMs: number }> = [];
+        let delay = 0;
+        if (hadDraw) {
+          botSfxQueue.push({ kind: 'tile_draw', delayMs: delay });
+          delay += 170;
+        }
+        if (didOpen) {
+          botSfxQueue.push({ kind: 'tile_open', delayMs: delay });
+          delay += 240;
+        }
+        if (didLayoff) {
+          botSfxQueue.push({ kind: 'tile_layoff', delayMs: delay });
+          delay += 170;
+        }
+        if (didDiscard) {
+          botSfxQueue.push({ kind: 'tile_discard', delayMs: delay });
+        }
+        for (const step of botSfxQueue) {
+          if (step.delayMs === 0) {
+            emitTableSfx({ tableId: 'okey101', kind: step.kind, byUserId: botId });
+          } else {
+            setTimeout(() => {
+              emitTableSfx({ tableId: 'okey101', kind: step.kind, byUserId: botId });
+            }, step.delayMs);
+          }
+        }
+
+        if (okeyGame.status === 'finished') settleOkeyIfFinished();
+        broadcastOkeyState();
+        scheduleOkeyBotIfNeeded();
+      }
+    }, 900);
+  }
   const watchState: WatchState = {
     queue: [],
     currentItemId: null,
@@ -456,6 +692,19 @@ export function attachSocketServer(
     socket.on('uno:leave', (ack?: (res: { ok: boolean }) => void) => {
       const res = unoGame.leave(user.id);
       broadcastUnoState();
+      scheduleUnoBotIfNeeded();
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on('uno:add_bot', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const res = unoGame.addBot();
+      if (res.ok) broadcastUnoState();
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on('uno:remove_bot', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const res = unoGame.removeBot();
+      if (res.ok) broadcastUnoState();
       if (typeof ack === 'function') ack(res);
     });
 
@@ -472,8 +721,20 @@ export function attachSocketServer(
     );
 
     socket.on('uno:start', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const wasFinished = unoGame.status === 'finished';
       const res = unoGame.start(user.id);
-      if (res.ok) broadcastUnoState();
+      if (res.ok) {
+        unoGame.loserId = null;
+        unoGame.handScores = {};
+        unoGame.settlement = null;
+        unoGame.lastPlayedBy = null;
+        if (wasFinished) {
+          getCafeTable('uno').reset();
+          broadcastCafeState('uno');
+        }
+        broadcastUnoState();
+        scheduleUnoBotIfNeeded();
+      }
       if (typeof ack === 'function') ack(res);
     });
 
@@ -487,15 +748,25 @@ export function attachSocketServer(
         const chosenColor = isValidUnoColor(payload?.chosenColor)
           ? payload.chosenColor
           : undefined;
+        const wasPlaying = unoGame.status === 'playing';
         const res = unoGame.playCard(user.id, cardId, chosenColor);
-        if (res.ok) broadcastUnoState();
+        if (res.ok) {
+          if (wasPlaying && unoGame.status === 'finished') {
+            settleUnoIfFinished();
+          }
+          broadcastUnoState();
+          scheduleUnoBotIfNeeded();
+        }
         if (typeof ack === 'function') ack(res);
       }
     );
 
     socket.on('uno:draw', (ack?: (res: { ok: boolean; error?: string }) => void) => {
       const res = unoGame.drawCard(user.id);
-      if (res.ok) broadcastUnoState();
+      if (res.ok) {
+        broadcastUnoState();
+        scheduleUnoBotIfNeeded();
+      }
       if (typeof ack === 'function') ack({ ok: res.ok, error: res.error });
     });
 
@@ -519,9 +790,223 @@ export function attachSocketServer(
     );
 
     socket.on('uno:reset', () => {
+      if (unoBotTimer) {
+        clearTimeout(unoBotTimer);
+        unoBotTimer = null;
+      }
       unoGame.reset();
+      getCafeTable('uno').reset();
+      broadcastCafeState('uno');
       broadcastUnoState();
     });
+
+    // ─── Okey 101 Game Events ───────────────────────────────────────────
+    socket.on('okey:get', () => {
+      socket.emit('okey:state', okeyGame.getPublicStateFor(user.id));
+    });
+
+    socket.on('okey:join', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const freshUser = getUserById(db, user.id) ?? user;
+      const res = okeyGame.join({
+        userId: freshUser.id,
+        username: freshUser.username,
+        displayName: freshUser.displayName,
+        avatarColor: freshUser.avatarColor,
+      });
+      if (res.ok) broadcastOkeyState();
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on('okey:leave', (ack?: (res: { ok: boolean }) => void) => {
+      const res = okeyGame.leave(user.id);
+      if (okeyBotTimer) {
+        clearTimeout(okeyBotTimer);
+        okeyBotTimer = null;
+      }
+      broadcastOkeyState();
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on(
+      'okey:settings',
+      (
+        payload: { autoArrange?: unknown },
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const res = okeyGame.setAutoArrange(Boolean(payload?.autoArrange));
+        if (res.ok) broadcastOkeyState();
+        if (typeof ack === 'function') ack(res);
+      }
+    );
+
+    socket.on('okey:start', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const wasFinished = okeyGame.status === 'finished';
+      const res = okeyGame.start(user.id);
+      if (res.ok) {
+        if (wasFinished) {
+          getCafeTable('okey101').reset();
+          broadcastCafeState('okey101');
+        }
+        broadcastOkeyState();
+        scheduleOkeyBotIfNeeded();
+      }
+      if (typeof ack === 'function') ack(res);
+    });
+
+    let lastOkeyTileMoveAt = 0;
+
+    socket.on('okey:tile_move', () => {
+      const now = Date.now();
+      if (now - lastOkeyTileMoveAt < 120) return;
+      lastOkeyTileMoveAt = now;
+      socket.broadcast.emit('table:sfx', {
+        tableId: 'okey101',
+        kind: 'tile_clack',
+        byUserId: user.id,
+      });
+    });
+
+    socket.on('okey:draw_pile', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const res = okeyGame.drawFromPile(user.id);
+      if (res.ok) {
+        emitTableSfx({ tableId: 'okey101', kind: 'tile_draw', byUserId: user.id });
+        if (okeyGame.status === 'finished') settleOkeyIfFinished();
+        broadcastOkeyState();
+        scheduleOkeyBotIfNeeded();
+      }
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on('okey:draw_discard', (ack?: (res: { ok: boolean; error?: string }) => void) => {
+      const res = okeyGame.drawFromDiscard(user.id);
+      if (res.ok) {
+        emitTableSfx({ tableId: 'okey101', kind: 'tile_draw', byUserId: user.id });
+        broadcastOkeyState();
+      }
+      if (typeof ack === 'function') ack(res);
+    });
+
+    socket.on(
+      'okey:open',
+      (
+        payload: { groups?: unknown },
+        ack?: (res: { ok: boolean; error?: string; totalPoints?: number }) => void
+      ) => {
+        const groups = Array.isArray(payload?.groups)
+          ? (payload.groups as string[][])
+          : [];
+        const res = okeyGame.openMelds(user.id, groups);
+        if (res.ok) {
+          emitTableSfx({ tableId: 'okey101', kind: 'tile_open', byUserId: user.id });
+          if (okeyGame.status === 'finished') settleOkeyIfFinished();
+          broadcastOkeyState();
+          scheduleOkeyBotIfNeeded();
+        }
+        if (typeof ack === 'function') ack(res);
+      }
+    );
+
+    socket.on(
+      'okey:layoff',
+      (
+        payload: { tileId?: unknown; meldId?: unknown },
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const tileId = typeof payload?.tileId === 'string' ? payload.tileId : '';
+        const meldId = typeof payload?.meldId === 'string' ? payload.meldId : '';
+        const res = okeyGame.layoffTile(user.id, tileId, meldId);
+        if (res.ok) {
+          emitTableSfx({ tableId: 'okey101', kind: 'tile_layoff', byUserId: user.id });
+          if (okeyGame.status === 'finished') settleOkeyIfFinished();
+          broadcastOkeyState();
+          scheduleOkeyBotIfNeeded();
+        }
+        if (typeof ack === 'function') ack(res);
+      }
+    );
+
+    socket.on(
+      'okey:discard',
+      (
+        payload: { tileId?: unknown },
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        const tileId = typeof payload?.tileId === 'string' ? payload.tileId : '';
+        const res = okeyGame.discardTile(user.id, tileId);
+        if (res.ok) {
+          emitTableSfx({ tableId: 'okey101', kind: 'tile_discard', byUserId: user.id });
+          if (okeyGame.status === 'finished') settleOkeyIfFinished();
+          broadcastOkeyState();
+          scheduleOkeyBotIfNeeded();
+        }
+        if (typeof ack === 'function') ack(res);
+      }
+    );
+
+    socket.on('okey:reset', () => {
+      if (okeyBotTimer) {
+        clearTimeout(okeyBotTimer);
+        okeyBotTimer = null;
+      }
+      okeyGame.reset();
+      getCafeTable('okey101').reset();
+      broadcastCafeState('okey101');
+      broadcastOkeyState();
+    });
+
+    // ─── Kıraathane Cafe / Adisyon Events ───────────────────────────────
+    socket.on('cafe:get', (payload?: { tableId?: unknown }) => {
+      const table = getCafeTable(payload?.tableId);
+      socket.emit('cafe:state', table.getPublicState());
+    });
+
+    socket.on(
+      'cafe:order',
+      (
+        payload: { tableId?: unknown; itemId?: unknown },
+        ack?: (res: { ok: boolean; error?: string }) => void
+      ) => {
+        if (!isValidCafeItemId(payload?.itemId)) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'Geçersiz menü ürünü.' });
+          return;
+        }
+        const table = getCafeTable(payload?.tableId);
+        const freshUser = getUserById(db, user.id) ?? user;
+        const res = table.orderItem(freshUser.id, freshUser.displayName, payload.itemId);
+        if (res.ok) {
+          broadcastCafeState(table.tableId);
+          emitTableSfx({
+            tableId: table.tableId === 'okey101' ? 'okey101' : 'uno',
+            kind: 'cafe_order',
+            itemId: payload.itemId,
+            byUserId: user.id,
+          });
+        }
+        if (typeof ack === 'function') ack(res);
+      }
+    );
+
+    socket.on(
+      'cafe:consume',
+      (
+        payload: { tableId?: unknown },
+        ack?: (res: { ok: boolean; error?: string; remainingSteps?: number }) => void
+      ) => {
+        const table = getCafeTable(payload?.tableId);
+        const consumedItemId = table.slots.get(user.id)?.itemId;
+        const res = table.consumeItem(user.id);
+        if (res.ok) {
+          broadcastCafeState(table.tableId);
+          emitTableSfx({
+            tableId: table.tableId === 'okey101' ? 'okey101' : 'uno',
+            kind: 'cafe_consume',
+            itemId: consumedItemId,
+            byUserId: user.id,
+          });
+        }
+        if (typeof ack === 'function') ack(res);
+      }
+    );
 
     // ─── Watch Together (YouTube Sync) Events ───────────────────────────
     socket.on('watch:get', () => {

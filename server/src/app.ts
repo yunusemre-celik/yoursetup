@@ -18,6 +18,7 @@ import { createSoundboardRouter } from './routes/soundboard.js';
 import { createLinkPreviewRouter } from './routes/linkPreview.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createPollsRouter } from './routes/polls.js';
+import { createEconomyRouter } from './routes/economy.js';
 
 export interface CreateAppOptions {
   rateLimitMax?: number;
@@ -43,7 +44,19 @@ export function createApp(
 
   const app = express();
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+    next();
+  });
   app.use(cookieParser());
+
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+  });
 
   // Soundboard gets a route-specific 512kb JSON limit (for base64 audio up to 250KB)
   app.use(
@@ -102,6 +115,7 @@ export function createApp(
     })
   );
   app.use('/api/voice', createVoiceRouter(db, config));
+  app.use('/api/economy', createEconomyRouter(db, config));
 
   // Serve built React frontend in production if present
   const indexHtml = path.join(config.clientDistPath, 'index.html');
