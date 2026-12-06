@@ -209,13 +209,13 @@ export function createLinkPreviewRouter(db: AppDb, config: AppConfig): Router {
   router.get('/', async (req, res) => {
     const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
     if (!rawUrl || rawUrl.length > 2048) {
-      res.status(400).json({ error: 'Geçersiz URL.' });
+      res.status(400).json({ error: 'Invalid URL.' });
       return;
     }
 
     const parsed = await validateUrlSsrf(rawUrl);
     if (!parsed) {
-      res.status(400).json({ error: 'Bu URL önizleme için izinli değil.' });
+      res.status(400).json({ error: 'This URL is not allowed for previews.' });
       return;
     }
 
@@ -251,7 +251,7 @@ export function createLinkPreviewRouter(db: AppDb, config: AppConfig): Router {
       }
 
       if (!response.ok) {
-        res.status(502).json({ error: 'Sayfa alınamadı.' });
+        res.status(502).json({ error: 'Failed to fetch page.' });
         return;
       }
 
@@ -274,7 +274,7 @@ export function createLinkPreviewRouter(db: AppDb, config: AppConfig): Router {
       setCached(normalizedUrl, preview);
       res.json(preview);
     } catch {
-      res.status(502).json({ error: 'Bağlantı önizlemesi alınamadı.' });
+      res.status(502).json({ error: 'Failed to fetch link preview.' });
     }
   });
 

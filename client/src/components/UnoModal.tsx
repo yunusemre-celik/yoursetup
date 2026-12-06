@@ -24,10 +24,10 @@ interface UnoModalProps {
 }
 
 const COLOR_LABELS: Record<UnoColor, { label: string; bg: string; hex: string }> = {
-  red: { label: 'Kırmızı', bg: 'bg-[#E51919]', hex: '#E51919' },
-  blue: { label: 'Mavi', bg: 'bg-[#1238FF]', hex: '#1238FF' },
-  green: { label: 'Yeşil', bg: 'bg-[#38D600]', hex: '#38D600' },
-  yellow: { label: 'Sarı', bg: 'bg-[#FFE600]', hex: '#FFE600' },
+  red: { label: 'Red', bg: 'bg-[#E51919]', hex: '#E51919' },
+  blue: { label: 'Blue', bg: 'bg-[#1238FF]', hex: '#1238FF' },
+  green: { label: 'Green', bg: 'bg-[#38D600]', hex: '#38D600' },
+  yellow: { label: 'Yellow', bg: 'bg-[#FFE600]', hex: '#FFE600' },
 };
 
 const STACK_ANGLES = [-9, 6, -4, 8, -2];
@@ -208,10 +208,10 @@ export function UnoModal({
         avatarColor: p.avatarColor,
         badgeText:
           state.status === 'lobby'
-            ? 'Masada'
+            ? 'Seated'
             : p.saidUno && p.cardCount === 1
               ? '🔥 UNO!'
-              : `${p.cardCount} kart`,
+              : `${p.cardCount} ${p.cardCount === 1 ? 'card' : 'cards'}`,
         isCurrentTurn: isTurn,
         highlightWarning: catchable,
         extraAction: catchable ? (
@@ -220,7 +220,7 @@ export function UnoModal({
             onClick={() => handleCatchUno(p.userId)}
             className="px-1.5 py-0.5 bg-[#E51919] hover:bg-[#FF3B3B] text-white border border-[#111] font-pixel text-[10px] font-bold cursor-pointer"
           >
-            YAKALA +2
+            CATCH +2
           </button>
         ) : undefined,
       };
@@ -234,7 +234,7 @@ export function UnoModal({
           onClick={handleReset}
           className="px-2 py-1 bg-[#6B5046] hover:bg-[#7D5E52] text-[#F7E9B8] border-2 border-[#111] font-pixel text-xs cursor-pointer"
         >
-          Sıfırla
+          Reset
         </button>
       )}
     </>
@@ -248,10 +248,10 @@ export function UnoModal({
       <div className="w-full max-w-lg bg-[#2E6F4E]/90 border-4 border-[#111] shadow-[4px_4px_0_#111] p-5 text-center space-y-4">
         <div>
           <div className="font-pixel text-2xl font-bold text-[#FFE600] tracking-wider drop-shadow-[2px_2px_0_#111]">
-            KIRAATHANE UNO MASASI
+            CAFE UNO TABLE
           </div>
           <p className="font-pixel text-xs text-[#F7E9B8] mt-1">
-            Standart 108 kart · Kazanan +{potentialReward} ₺ alır · Kaybeden adisyonu öder!
+            Standard 108 cards · Winner gets +{potentialReward} ₺ · Loser pays the tab!
           </p>
         </div>
 
@@ -264,7 +264,7 @@ export function UnoModal({
             className="w-4 h-4 accent-[#FFE600] cursor-pointer"
           />
           <span className="font-pixel text-xs text-[#F7E9B8]">
-            +2 / +4 Katlama (Stacking) {state.stacking ? 'AÇIK' : 'KAPALI'}
+            +2 / +4 Stacking {state.stacking ? 'ON' : 'OFF'}
           </span>
         </label>
 
@@ -277,7 +277,7 @@ export function UnoModal({
               className="px-4 py-2 bg-[#23A55A] hover:bg-[#2DC26B] text-white border-2 border-[#111] shadow-[3px_3px_0_#111] font-pixel text-sm font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              <span>Masaya Otur ({state.players.length}/6)</span>
+              <span>Take a Seat ({state.players.length}/6)</span>
             </button>
           ) : (
             <>
@@ -288,7 +288,7 @@ export function UnoModal({
                 className="px-5 py-2 bg-[#FFE600] hover:bg-[#FFF04D] disabled:opacity-45 text-[#111] border-2 border-[#111] shadow-[3px_3px_0_#111] font-pixel text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
               >
                 <Play className="w-4 h-4" />
-                <span>Kartları Dağıt ({state.players.length} Kişi)</span>
+                <span>Deal Cards ({state.players.length} Players)</span>
               </button>
               <button
                 type="button"
@@ -296,7 +296,7 @@ export function UnoModal({
                 disabled={state.players.length >= 6}
                 className="px-3 py-2 bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-40 text-white border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold cursor-pointer"
               >
-                + Bot Ekle
+                + Add Bot
               </button>
               {state.players.some((p) => p.isBot) && (
                 <button
@@ -304,7 +304,7 @@ export function UnoModal({
                   onClick={handleRemoveBot}
                   className="px-3 py-2 bg-[#7A1B1B] hover:bg-[#991B1B] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs cursor-pointer"
                 >
-                  - Bot Çıkar
+                  - Remove Bot
                 </button>
               )}
               <button
@@ -313,7 +313,7 @@ export function UnoModal({
                 className="px-3 py-2 bg-[#6B5046] hover:bg-[#826155] text-[#F7E9B8] border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs flex items-center gap-1 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Masadan Kalk</span>
+                <span>Leave Table</span>
               </button>
             </>
           )}
@@ -321,7 +321,7 @@ export function UnoModal({
 
         {meInGame && state.players.length < 2 && (
           <div className="font-pixel text-xs text-[#F7E9B8]/80">
-            Kimse yoksa "+ Bot Ekle" ile hemen tek başına oynayabilirsin!
+            Playing solo? Click &quot;+ Add Bot&quot; to start right away!
           </div>
         )}
       </div>
@@ -332,28 +332,28 @@ export function UnoModal({
       <div className="w-full max-w-md bg-[#F7E9B8] text-[#111] border-4 border-[#111] shadow-[6px_6px_0_#000] p-5 space-y-3 text-center">
         <div className="flex items-center justify-center gap-2 text-[#B45309]">
           <Trophy className="w-7 h-7" />
-          <span className="font-pixel text-2xl font-bold">OYUN BİTTİ!</span>
+          <span className="font-pixel text-2xl font-bold">GAME OVER!</span>
         </div>
 
         <div className="font-pixel text-base font-bold text-[#15803D]">
-          🏆 {s?.winnerName ?? winner?.displayName ?? 'Kazanan'} kazandı! (+{s?.winnerReward ?? 100} ₺)
+          🏆 {s?.winnerName ?? winner?.displayName ?? 'Winner'} won! (+{s?.winnerReward ?? 100} ₺)
         </div>
 
         {s && s.loserName && (
           <div className="border-t-2 border-b-2 border-dashed border-[#111] py-2.5 space-y-1 font-pixel text-xs">
             <div className="font-bold text-[#B91C1C] text-sm">
-              🧾 HESAP KİTLENEN: {s.loserName}
+              🧾 PAYING THE TAB: {s.loserName}
             </div>
-            <div>Adisyon: {s.tabSummary}</div>
+            <div>Tab: {s.tabSummary}</div>
             <div className="text-sm font-bold">
-              Ödenen Hesap:{' '}
+              Tab Paid:{' '}
               <span className="text-[#B91C1C]">
-                {s.tabPaid > 0 ? `-${s.tabPaid} ₺` : '0 ₺ (İkram yok)'}
+                {s.tabPaid > 0 ? `-${s.tabPaid} ₺` : '0 ₺ (No orders)'}
               </span>
             </div>
             {s.loserNewBalance !== null && (
               <div>
-                Yeni Bakiye:{' '}
+                New Balance:{' '}
                 <span className={s.loserNewBalance < 0 ? 'text-[#B91C1C] font-bold' : 'font-bold'}>
                   {s.loserNewBalance} ₺
                 </span>
@@ -369,14 +369,14 @@ export function UnoModal({
             disabled={!meInGame || state.players.length < 2}
             className="px-4 py-2 bg-[#2E6F4E] hover:bg-[#38865E] disabled:opacity-40 text-[#F7E9B8] border-2 border-[#111] shadow-[3px_3px_0_#111] font-pixel text-sm font-bold cursor-pointer"
           >
-            Yeni El Başlat
+            Start New Round
           </button>
           <button
             type="button"
             onClick={handleReset}
             className="px-3 py-2 bg-[#6B5046] hover:bg-[#7D5E52] text-[#F7E9B8] border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs cursor-pointer"
           >
-            Lobiye Dön
+            Back to Lobby
           </button>
         </div>
       </div>
@@ -393,7 +393,7 @@ export function UnoModal({
             ) : (
               <RotateCcw className="w-3.5 h-3.5 text-[#FFE600]" />
             )}
-            <span>{state.direction === 1 ? 'Saat Yönü' : 'Ters Yön'}</span>
+            <span>{state.direction === 1 ? 'Clockwise' : 'Counter-Clockwise'}</span>
           </div>
 
           {state.activeColor && (
@@ -402,14 +402,14 @@ export function UnoModal({
                 className="w-3.5 h-3.5 border border-[#111] inline-block"
                 style={{ backgroundColor: COLOR_LABELS[state.activeColor].hex }}
               />
-              <span>Renk: {COLOR_LABELS[state.activeColor].label}</span>
+              <span>Color: {COLOR_LABELS[state.activeColor].label}</span>
             </div>
           )}
 
           {state.pendingDraw > 0 && (
             <div className="flex items-center gap-1 px-2.5 py-1 bg-[#E51919] border-2 border-[#111] font-pixel text-xs font-bold text-white animate-bounce">
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>CEZA: +{state.pendingDraw} KART!</span>
+              <span>PENALTY: +{state.pendingDraw} CARDS!</span>
             </div>
           )}
         </div>
@@ -424,7 +424,7 @@ export function UnoModal({
             className={`group relative flex flex-col items-center gap-1.5 transition-transform ${
               isMyTurn ? 'cursor-pointer hover:-translate-y-1 active:translate-y-0.5' : 'opacity-80 cursor-not-allowed'
             }`}
-            title={isMyTurn ? 'Desteden kart çek' : 'Sıra sende değil'}
+            title={isMyTurn ? 'Draw a card from the deck' : 'Not your turn'}
           >
             <div className="relative">
               {/* 3D pixel deck stack thickness */}
@@ -437,8 +437,8 @@ export function UnoModal({
             </div>
             <span className="font-pixel text-xs font-bold px-2 py-0.5 bg-[#111] text-[#F7E9B8]">
               {state.pendingDraw > 0 && isMyTurn
-                ? `+${state.pendingDraw} Çek`
-                : `Deste (${state.drawPileCount})`}
+                ? `Draw +${state.pendingDraw}`
+                : `Deck (${state.drawPileCount})`}
             </span>
           </button>
 
@@ -473,8 +473,8 @@ export function UnoModal({
             </div>
             <span className="font-pixel text-xs font-bold px-2 py-0.5 bg-[#1D3E2E] border border-[#111] text-[#FFE600]">
               {isMyTurn
-                ? 'SENİN SIRAN!'
-                : `Sıra: ${currentTurnPlayer?.displayName ?? '—'}`}
+                ? 'YOUR TURN!'
+                : `Turn: ${currentTurnPlayer?.displayName ?? '—'}`}
             </span>
           </div>
         </div>
@@ -483,7 +483,7 @@ export function UnoModal({
         {pendingWildCard && (
           <div className="bg-[#4A352D] border-4 border-[#111] shadow-[4px_4px_0_#000] px-4 py-3 flex flex-wrap items-center justify-center gap-2">
             <span className="font-pixel text-xs font-bold text-[#F7E9B8] mr-1">
-              RENK SEÇ:
+              PICK A COLOR:
             </span>
             {(['red', 'blue', 'green', 'yellow'] as UnoColor[]).map((c) => (
               <button
@@ -502,7 +502,7 @@ export function UnoModal({
               onClick={() => setPendingWildCard(null)}
               className="px-2 py-1.5 bg-[#2B201C] text-[#F7E9B8] border-2 border-[#111] font-pixel text-xs cursor-pointer"
             >
-              İptal
+              Cancel
             </button>
           </div>
         )}
@@ -516,10 +516,10 @@ export function UnoModal({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="font-pixel text-xs font-bold text-[#F7E9B8]">
-            ELİN ({state.myHand.length} kart){' '}
+            YOUR HAND ({state.myHand.length} {state.myHand.length === 1 ? 'card' : 'cards'}){' '}
             {isMyTurn && (
               <span className="ml-1 px-1.5 py-0.5 bg-[#FFE600] text-[#111] border border-[#111]">
-                OYNA
+                PLAY
               </span>
             )}
           </div>
@@ -529,7 +529,7 @@ export function UnoModal({
               onClick={handleCallUno}
               className="px-3 py-1 bg-[#E51919] hover:bg-[#FF3333] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold animate-bounce cursor-pointer"
             >
-              🔥 UNO DE!
+              🔥 CALL UNO!
             </button>
           )}
         </div>
@@ -562,15 +562,15 @@ export function UnoModal({
     ) : (
       <div className="font-pixel text-xs text-[#F7E9B8]/85 py-2">
         {meInGame
-          ? 'Masadasın — oyun başlayınca kartların burada dizilecek. Bu arada sağdan çay/tost söyleyebilirsin!'
-          : 'İzleyici modundasın. İstersen masaya oturup oynayabilir veya izlerken çay söyleyebilirsin.'}
+          ? 'You are seated — your cards will appear here once the game starts. Meanwhile, feel free to order tea or toast on the right!'
+          : 'You are spectating. Take a seat to play, or order a tea while you watch.'}
       </div>
     );
 
   return (
     <PixelGameTable
-      title="UNO MASASI"
-      subtitle={state.status === 'playing' ? `Deste: ${state.drawPileCount}` : 'Kıraathane'}
+      title="UNO TABLE"
+      subtitle={state.status === 'playing' ? `Deck: ${state.drawPileCount}` : 'Cafe'}
       onClose={onClose}
       headerRight={headerRight}
       opponents={opponentSeats}

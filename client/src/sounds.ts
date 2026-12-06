@@ -58,12 +58,12 @@ export interface BuiltinSound {
 }
 
 export const BUILTIN_SOUNDS: BuiltinSound[] = [
-  { id: 'airhorn', name: 'Havalı Korna', emoji: '📯' },
+  { id: 'airhorn', name: 'Airhorn', emoji: '📯' },
   { id: 'rimshot', name: 'Ba-Dum-Tss', emoji: '🥁' },
-  { id: 'sad', name: 'Üzgün Trombon', emoji: '🎺' },
+  { id: 'sad', name: 'Sad Trombone', emoji: '🎺' },
   { id: 'pop', name: 'Pop!', emoji: '🫧' },
-  { id: 'laser', name: 'Lazer', emoji: '🔫' },
-  { id: 'victory', name: 'Zafer', emoji: '🏆' },
+  { id: 'laser', name: 'Laser', emoji: '🔫' },
+  { id: 'victory', name: 'Victory', emoji: '🏆' },
 ];
 
 function createNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {

@@ -127,10 +127,10 @@ function floatingTileTransform(x: number, y: number): string {
 }
 
 const COLOR_TR: Record<OkeyColor, string> = {
-  red: 'Kırmızı',
-  blue: 'Mavi',
-  black: 'Siyah',
-  yellow: 'Sarı',
+  red: 'Red',
+  blue: 'Blue',
+  black: 'Black',
+  yellow: 'Yellow',
 };
 
 export function Okey101Modal({
@@ -397,11 +397,11 @@ export function Okey101Modal({
   const selectedTile = selectedTileId ? tileById.get(selectedTileId) ?? null : null;
 
   const menuItems = cafeState?.menu ?? [
-    { id: 'su' as CafeItemId, name: 'Su', price: 10, maxSteps: 3, verb: 'İç' },
-    { id: 'cay' as CafeItemId, name: 'Çay', price: 15, maxSteps: 3, verb: 'İç' },
-    { id: 'beypazari' as CafeItemId, name: 'Beypazarı', price: 20, maxSteps: 3, verb: 'İç' },
-    { id: 'rezene' as CafeItemId, name: 'Rezene Çayı', price: 25, maxSteps: 3, verb: 'İç' },
-    { id: 'tost' as CafeItemId, name: 'Karışık Tost', price: 65, maxSteps: 3, verb: 'Ye' },
+    { id: 'su' as CafeItemId, name: 'Water', price: 10, maxSteps: 3, verb: 'Drink' },
+    { id: 'cay' as CafeItemId, name: 'Turkish Tea', price: 15, maxSteps: 3, verb: 'Drink' },
+    { id: 'beypazari' as CafeItemId, name: 'Sparkling Water', price: 20, maxSteps: 3, verb: 'Drink' },
+    { id: 'rezene' as CafeItemId, name: 'Herbal Tea', price: 25, maxSteps: 3, verb: 'Drink' },
+    { id: 'tost' as CafeItemId, name: 'Grilled Toast', price: 65, maxSteps: 3, verb: 'Eat' },
   ];
   const myCafeSlot = cafeState?.slots[currentUserId] ?? null;
   const myCafeItem = myCafeSlot ? menuItems.find((m) => m.id === myCafeSlot.itemId) : null;
@@ -463,11 +463,11 @@ export function Okey101Modal({
   function handleOpenSeries() {
     if (!canDiscard) return;
     if (rackEval.validSeriesGroups.length === 0) {
-      showToast('Istakada geçerli per/seri grubu yok.');
+      showToast('No valid sets or runs on your rack.');
       return;
     }
     if (!myOpened && rackEval.seriesPoints < 101) {
-      showToast(`101 barajı için ${101 - rackEval.seriesPoints} puan daha lazım.`);
+      showToast(`You need ${101 - rackEval.seriesPoints} more points to reach 101.`);
       return;
     }
     socket?.emit(
@@ -482,7 +482,7 @@ export function Okey101Modal({
   function handleOpenPairs() {
     if (!canDiscard) return;
     if (!myOpened && rackEval.validPairGroups.length < 5) {
-      showToast(`Çift açmak için 5 çift gerekir (şu an: ${rackEval.validPairGroups.length}).`);
+      showToast(`You need at least 5 pairs to open (currently: ${rackEval.validPairGroups.length}).`);
       return;
     }
     socket?.emit(
@@ -592,7 +592,7 @@ export function Okey101Modal({
         className={`flex ${vertical ? 'flex-col' : 'flex-row'} items-center gap-1.5 bg-[#203D2D]/95 border-2 border-[#111] px-2 py-1.5 shadow-[2px_2px_0_#111] ${
           isTurn ? 'ring-2 ring-[#4ADE80]' : ''
         }`}
-        title={`${p.displayName} · ${p.tileCount} taş${p.hasOpened ? ' · El açtı' : ''}`}
+        title={`${p.displayName} · ${p.tileCount} tiles${p.hasOpened ? ' · Opened' : ''}`}
       >
         <div
           className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white shrink-0 ${
@@ -610,7 +610,7 @@ export function Okey101Modal({
             <span className="px-1 bg-[#111] text-[#F7E9B8]">{p.tileCount}</span>
             {p.hasOpened && (
               <span className="px-1 bg-[#F7E9B8] text-[#B91C1C] font-bold">
-                {p.openedByPairs ? 'ÇİFT' : `SERİ ${p.openedScore ?? ''}`}
+                {p.openedByPairs ? 'PAIRS' : `RUNS ${p.openedScore ?? ''}`}
               </span>
             )}
           </div>
@@ -619,7 +619,7 @@ export function Okey101Modal({
           <div
             key={`${slot.userId}-${slot.servedCount}`}
             className="animate-plate-swap"
-            title={`Kalan: ${slot.remainingSteps}/${slot.maxSteps}`}
+            title={`Left: ${slot.remainingSteps}/${slot.maxSteps}`}
           >
             <PixelCafeSprite itemId={slot.itemId} level={slot.remainingSteps} size="sm" />
           </div>
@@ -646,11 +646,11 @@ export function Okey101Modal({
               className="text-[11px] px-2 py-0.5 bg-[#204D36] text-[#F7E9B8] border border-[#111]"
               title={
                 autoArrangeEnabled
-                  ? 'Otomatik dizme ve canlı 101 puan sayacı aktif'
-                  : 'Manuel dizme — klasik kıraathane modu'
+                  ? 'Auto-arrange and live 101 score counter enabled'
+                  : 'Manual arrange — classic cafe mode'
               }
             >
-              {autoArrangeEnabled ? 'Otomatik Dizme' : 'Manuel Dizme'}
+              {autoArrangeEnabled ? 'Auto Arrange' : 'Manual Arrange'}
             </span>
           </div>
 
@@ -661,7 +661,7 @@ export function Okey101Modal({
                 setReceiptOpen((v) => !v);
                 setMenuOpen(false);
               }}
-              title="Masa adisyon fişini gör"
+              title="View table tab receipt"
               className="flex items-center gap-1 px-2 py-1 bg-[#F7E9B8] hover:bg-[#FFF5D1] text-[#111] border-2 border-[#111] text-xs font-bold cursor-pointer"
             >
               <Receipt className="w-3.5 h-3.5" />
@@ -674,18 +674,18 @@ export function Okey101Modal({
                 setMenuOpen((v) => !v);
                 setReceiptOpen(false);
               }}
-              title="Çay, rezene, Beypazarı, su veya tost söyle"
+              title="Order tea, herbal tea, sparkling water, water, or grilled toast"
               className="flex items-center gap-1 px-2 py-1 bg-[#D97706] hover:bg-[#F59E0B] text-white border-2 border-[#111] text-xs font-bold cursor-pointer"
             >
               <Coffee className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">İkram</span>
+              <span className="hidden sm:inline">Cafe</span>
             </button>
 
             {state.status !== 'lobby' && (
               <button
                 type="button"
                 onClick={handleReset}
-                title="Masayı sıfırla ve lobiye dön"
+                title="Reset table and return to lobby"
                 className="p-1.5 bg-[#6B5046] hover:bg-[#7D5E52] text-[#F7E9B8] border-2 border-[#111] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -695,7 +695,7 @@ export function Okey101Modal({
             <button
               type="button"
               onClick={onClose}
-              title="Kapat"
+              title="Close"
               className="p-1.5 bg-[#2B1D17] hover:bg-[#7A1B1B] text-[#F7E9B8] border-2 border-[#111] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -718,7 +718,7 @@ export function Okey101Modal({
           {menuOpen && (
             <div className="absolute right-3 top-3 z-40 w-64 bg-[#4A352D] border-4 border-[#111] shadow-[5px_5px_0_#000] p-2.5 space-y-1.5">
               <div className="flex items-center justify-between border-b-2 border-[#111] pb-1">
-                <span className="text-xs font-bold text-[#F7E9B8]">☕ İKRAM MENÜSÜ</span>
+                <span className="text-xs font-bold text-[#F7E9B8]">☕ CAFE MENU</span>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
@@ -750,7 +750,7 @@ export function Okey101Modal({
           {receiptOpen && (
             <div className="absolute right-3 top-3 z-40 w-64 bg-[#F7E9B8] text-[#111] border-4 border-[#111] shadow-[5px_5px_0_#000] p-2.5 space-y-1.5">
               <div className="flex items-center justify-between border-b-2 border-dashed border-[#111] pb-1">
-                <span className="text-xs font-bold">🧾 ADİSYON</span>
+                <span className="text-xs font-bold">🧾 TABLE TAB</span>
                 <button
                   type="button"
                   onClick={() => setReceiptOpen(false)}
@@ -760,7 +760,7 @@ export function Okey101Modal({
                 </button>
               </div>
               {!cafeState || cafeState.orders.length === 0 ? (
-                <div className="text-xs text-center py-2 opacity-70">Sipariş yok</div>
+                <div className="text-xs text-center py-2 opacity-70">No orders yet</div>
               ) : (
                 <div className="max-h-40 overflow-y-auto space-y-1 text-xs">
                   {cafeState.orders.map((ord) => (
@@ -772,7 +772,7 @@ export function Okey101Modal({
                 </div>
               )}
               <div className="flex justify-between border-t-2 border-dashed border-[#111] pt-1 text-xs font-bold">
-                <span>TOPLAM</span>
+                <span>TOTAL</span>
                 <span>{cafeState?.totalTab ?? 0} ₺</span>
               </div>
             </div>
@@ -790,34 +790,34 @@ export function Okey101Modal({
             <div className="flex-1 flex items-center justify-center py-6">
               <div className="w-full max-w-md bg-[#204D36] border-4 border-[#111] shadow-[5px_5px_0_#000] p-5 text-center space-y-4">
                 <div className="text-xl font-bold text-[#FFE600] tracking-wide">
-                  OKEY 101 MASASI
+                  OKEY 101 TABLE
                 </div>
 
-                {/* Dizme Modu Seçimi (Başlatmadan Önce) */}
+                {/* Arrange Mode Selection (Before Start) */}
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => handleSetAutoArrange(true)}
-                    title="Oyun içinde SERİ DİZ, ÇİFT DİZ, canlı 101 puan sayacı ve işlek taş işaretleri aktif olur"
+                    title="Enables SORT RUNS, SORT PAIRS, live 101 score counter, and playable layoff markers"
                     className={`px-3 py-2 border-2 border-[#111] text-xs font-bold cursor-pointer transition-colors ${
                       autoArrangeEnabled
                         ? 'bg-[#23A55A] text-white shadow-[2px_2px_0_#111]'
                         : 'bg-[#3A2821] text-[#F7E9B8]/70 hover:text-white'
                     }`}
                   >
-                    Otomatik Dizme
+                    Auto Arrange
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSetAutoArrange(false)}
-                    title="Klasik kıraathane: taşlarını ıstakada kendin diz, otomatik dizme ve puan sayacı kapalı"
+                    title="Classic cafe mode: arrange tiles manually on your rack; auto-arrange and score counter disabled"
                     className={`px-3 py-2 border-2 border-[#111] text-xs font-bold cursor-pointer transition-colors ${
                       !autoArrangeEnabled
                         ? 'bg-[#D97706] text-white shadow-[2px_2px_0_#111]'
                         : 'bg-[#3A2821] text-[#F7E9B8]/70 hover:text-white'
                     }`}
                   >
-                    Manuel Dizme
+                    Manual Arrange
                   </button>
                 </div>
 
@@ -832,7 +832,7 @@ export function Okey101Modal({
                     </span>
                   ))}
                   {state.players.length === 0 && (
-                    <span className="text-xs text-[#F7E9B8]/70">Masa boş ({state.players.length}/4)</span>
+                    <span className="text-xs text-[#F7E9B8]/70">Table empty ({state.players.length}/4)</span>
                   )}
                 </div>
 
@@ -845,31 +845,31 @@ export function Okey101Modal({
                       className="px-4 py-2 bg-[#23A55A] hover:bg-[#2DC26B] text-white border-2 border-[#111] shadow-[3px_3px_0_#111] text-sm font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
-                      <span>Masaya Otur</span>
+                      <span>Take a Seat</span>
                     </button>
                   ) : (
                     <>
                       <button
                         type="button"
                         onClick={handleStart}
-                        title="Eksik koltuklar otomatik Kahveci Botlarla dolar"
+                        title="Empty seats are automatically filled with Cafe Bots"
                         className="px-5 py-2 bg-[#FFE600] hover:bg-[#FFF04D] text-[#111] border-2 border-[#111] shadow-[3px_3px_0_#111] text-sm font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Play className="w-4 h-4" />
                         <span>
                           {state.players.length < 4
-                            ? `Başla (+${4 - state.players.length} Bot)`
-                            : 'Başla'}
+                            ? `Start (+${4 - state.players.length} ${4 - state.players.length === 1 ? 'Bot' : 'Bots'})`
+                            : 'Start'}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={handleLeave}
-                        title="Masadan kalk"
+                        title="Leave table"
                         className="px-3 py-2 bg-[#6B5046] text-[#F7E9B8] border-2 border-[#111] text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>Kalk</span>
+                        <span>Leave</span>
                       </button>
                     </>
                   )}
@@ -884,11 +884,11 @@ export function Okey101Modal({
               <div className="w-full max-w-md bg-[#F7E9B8] text-[#111] border-4 border-[#111] shadow-[6px_6px_0_#000] p-5 space-y-3 text-center">
                 <div className="flex items-center justify-center gap-2 text-[#B45309]">
                   <Trophy className="w-6 h-6" />
-                  <span className="text-xl font-bold">EL BİTTİ</span>
+                  <span className="text-xl font-bold">ROUND OVER</span>
                 </div>
 
                 <div className="text-sm font-bold text-[#15803D]">
-                  🏆 {state.settlement?.winnerName ?? 'Kazanan'}
+                  🏆 {state.settlement?.winnerName ?? 'Winner'}
                   {state.settlement && !state.settlement.winnerIsBot
                     ? ` (+${state.settlement.winnerReward} ₺)`
                     : ' (Bot)'}
@@ -898,7 +898,7 @@ export function Okey101Modal({
                   {state.players.map((p) => (
                     <div key={p.userId} className="flex justify-between">
                       <span>{p.displayName}</span>
-                      <span className="font-bold">{state.penalties[p.userId] ?? 0} puan</span>
+                      <span className="font-bold">{state.penalties[p.userId] ?? 0} pts</span>
                     </div>
                   ))}
                 </div>
@@ -910,9 +910,9 @@ export function Okey101Modal({
                     </div>
                     <div className="font-bold">
                       {state.settlement.loserIsBot
-                        ? '🤖 Bot ısmarladı (0 ₺)'
+                        ? '🤖 Bot picked up the tab (0 ₺)'
                         : state.settlement.tabPaid > 0
-                          ? `-${state.settlement.tabPaid} ₺ (Bakiye: ${state.settlement.loserNewBalance} ₺)`
+                          ? `-${state.settlement.tabPaid} ₺ (Balance: ${state.settlement.loserNewBalance} ₺)`
                           : '0 ₺'}
                     </div>
                   </div>
@@ -925,14 +925,14 @@ export function Okey101Modal({
                     disabled={!meInGame}
                     className="px-4 py-2 bg-[#286446] text-[#F7E9B8] border-2 border-[#111] text-xs font-bold cursor-pointer"
                   >
-                    Yeni El
+                    New Round
                   </button>
                   <button
                     type="button"
                     onClick={handleReset}
                     className="px-3 py-2 bg-[#6B5046] text-[#F7E9B8] border-2 border-[#111] text-xs font-bold cursor-pointer"
                   >
-                    Lobi
+                    Lobby
                   </button>
                 </div>
               </div>
@@ -947,7 +947,7 @@ export function Okey101Modal({
                 {/* Top-Left Discard Slot (Top Player's discard) */}
                 <div
                   className="w-11 h-14 border-2 border-dashed border-[#F7E9B8]/30 bg-black/15 flex items-center justify-center shrink-0"
-                  title={topPlayer ? `${topPlayer.displayName} atık taşı` : 'Atık yuva'}
+                  title={topPlayer ? `${topPlayer.displayName}'s discard` : 'Discard slot'}
                 >
                   {topPlayer?.lastDiscard && (
                     <PixelOkeyTile
@@ -964,7 +964,7 @@ export function Okey101Modal({
                 {/* Top-Right Discard Slot (Right Player's discard) */}
                 <div
                   className="w-11 h-14 border-2 border-dashed border-[#F7E9B8]/30 bg-black/15 flex items-center justify-center shrink-0"
-                  title={rightPlayer ? `${rightPlayer.displayName} atık taşı` : 'Atık yuva'}
+                  title={rightPlayer ? `${rightPlayer.displayName}'s discard` : 'Discard slot'}
                 >
                   {rightPlayer?.lastDiscard && (
                     <PixelOkeyTile
@@ -999,8 +999,8 @@ export function Okey101Modal({
                     disabled={!canDraw || !leftPlayer?.lastDiscard}
                     title={
                       canDraw && leftPlayer?.lastDiscard
-                        ? 'Soldaki oyuncunun attığı taşı tıkla veya ıstakana sürükle'
-                        : 'Sol atık yuvası'
+                        ? "Click or drag the left player's discarded tile to your rack"
+                        : 'Left discard slot'
                     }
                     className={`w-12 h-16 border-2 flex items-center justify-center transition-all touch-none select-none ${
                       canDraw && leftPlayer?.lastDiscard
@@ -1031,7 +1031,7 @@ export function Okey101Modal({
                   {/* 2x2 SERİ PERLER Grid */}
                   <div className="bg-[#1F5138]/80 border-2 border-[#111] p-1.5 flex flex-col">
                     <div className="text-[10px] font-bold text-[#F7E9B8]/70 tracking-wider px-1 mb-1">
-                      SERİ PERLER
+                      RUNS &amp; SETS
                     </div>
                     <div className="flex-1 grid grid-cols-2 grid-rows-2 gap-1">
                       {[bottomPlayer, rightPlayer, topPlayer, leftPlayer].map((pl, idx) => {
@@ -1078,8 +1078,8 @@ export function Okey101Modal({
                                     onClick={() => handleLayoffOnMeld(meld.id)}
                                     title={
                                       canDropHere
-                                        ? 'Seçili taşı buraya işlek at'
-                                        : `${meld.points} puan`
+                                        ? 'Lay off selected tile here'
+                                        : `${meld.points} pts`
                                     }
                                     className={`flex items-center gap-px bg-[#153927] border border-[#111] p-0.5 transition-all ${
                                       isHoveredMeld
@@ -1119,7 +1119,7 @@ export function Okey101Modal({
                     {/* Gösterge Tile */}
                     {state.indicator && (
                       <div
-                        title={`Gösterge: ${COLOR_TR[state.indicator.color as OkeyColor] ?? ''} ${state.indicator.number} → Okey: ${okeyColor ? COLOR_TR[okeyColor] : ''} ${okeyNumber ?? ''}`}
+                        title={`Indicator: ${COLOR_TR[state.indicator.color as OkeyColor] ?? ''} ${state.indicator.number} → Okey: ${okeyColor ? COLOR_TR[okeyColor] : ''} ${okeyNumber ?? ''}`}
                         className="relative"
                       >
                         <PixelOkeyTile tile={state.indicator} size="md" />
@@ -1141,8 +1141,8 @@ export function Okey101Modal({
                       disabled={!canDraw}
                       title={
                         canDraw
-                          ? `Ortadan taş çek — tıkla veya ıstakana sürükle (${state.drawPileCount} taş kaldı)`
-                          : `${state.drawPileCount} taş kaldı`
+                          ? `Draw from center — click or drag to your rack (${state.drawPileCount} tiles left)`
+                          : `${state.drawPileCount} tiles left`
                       }
                       className={`relative transition-transform touch-none select-none ${
                         canDraw
@@ -1165,7 +1165,7 @@ export function Okey101Modal({
                   {/* ÇİFT PERLER Panel */}
                   <div className="hidden md:flex bg-[#1F5138]/80 border-2 border-[#111] p-1.5 flex-col">
                     <div className="text-[10px] font-bold text-[#F7E9B8]/70 tracking-wider px-1 mb-1">
-                      ÇİFT PERLER
+                      PAIRS
                     </div>
                     <div className="flex-1 flex flex-wrap content-start gap-1 overflow-y-auto">
                       {pairMelds.map((meld) => (
@@ -1202,8 +1202,8 @@ export function Okey101Modal({
                     disabled={!canDiscard}
                     title={
                       canDiscard
-                        ? 'Taş atmak için ıstakadan sürükle bırak veya seçip buraya tıkla'
-                        : 'Atık yuvan'
+                        ? 'Drag a tile from your rack or select and click here to discard'
+                        : 'Your discard slot'
                     }
                     className={`w-12 h-16 border-2 flex items-center justify-center transition-all ${
                       canDiscard &&
@@ -1239,19 +1239,19 @@ export function Okey101Modal({
                     type="button"
                     onClick={handleOpenPairs}
                     disabled={!canOpenPairsNow}
-                    title="Istakadaki çiftleri masaya aç (ilk açılışta en az 5 çift)"
+                    title="Open pairs from your rack (at least 5 pairs required to open)"
                     className="px-2.5 py-1 bg-[#D97706] hover:bg-[#F59E0B] disabled:opacity-35 text-white border-2 border-[#111] shadow-[2px_2px_0_#111] text-xs font-bold cursor-pointer disabled:cursor-not-allowed"
                   >
-                    ÇİFT AÇ
+                    OPEN PAIRS
                   </button>
                   {autoArrangeEnabled && (
                     <button
                       type="button"
                       onClick={handleAutoArrangePairs}
-                      title="Istakadaki taşları çiftlere göre otomatik diz"
+                      title="Auto-arrange tiles on your rack by pairs"
                       className="px-2.5 py-1 bg-[#23A55A] hover:bg-[#2DC26B] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] text-xs font-bold cursor-pointer"
                     >
-                      ÇİFT DİZ
+                      SORT PAIRS
                     </button>
                   )}
                 </div>
@@ -1269,10 +1269,10 @@ export function Okey101Modal({
                     }}
                     title={
                       myCafeSlot && myCafeSlot.remainingSteps > 0
-                        ? `${myCafeItem?.name ?? 'İkram'} ${myCafeItem?.verb ?? 'İç'} (${myCafeSlot.remainingSteps}/${myCafeSlot.maxSteps})`
+                        ? `${myCafeItem?.verb ?? 'Drink'} ${myCafeItem?.name ?? 'Refreshment'} (${myCafeSlot.remainingSteps}/${myCafeSlot.maxSteps})`
                         : myCafeSlot
-                          ? `Bitti! Tıkla ve yeni ${myCafeItem?.name ?? 'Çay'} söyle`
-                          : 'Tıkla ve Çay söyle (15 ₺)'
+                          ? `Empty! Click to order another ${myCafeItem?.name ?? 'Turkish Tea'}`
+                          : 'Click to order Turkish Tea (15 ₺)'
                     }
                     className={`flex items-center gap-1.5 px-2 py-1 bg-[#3A2821] hover:bg-[#4E362C] border-2 border-[#111] shadow-[2px_2px_0_#111] cursor-pointer ${
                       !myCafeSlot || myCafeSlot.remainingSteps === 0 ? 'ring-1 ring-[#D97706]' : ''
@@ -1290,8 +1290,8 @@ export function Okey101Modal({
                     </div>
                     <span className="text-[11px] font-bold text-[#F7E9B8]">
                       {myCafeSlot && myCafeSlot.remainingSteps > 0
-                        ? myCafeItem?.verb ?? 'İç'
-                        : 'Çay Söyle'}
+                        ? myCafeItem?.verb ?? 'Drink'
+                        : 'Order Tea'}
                     </span>
                   </button>
                 </div>
@@ -1302,23 +1302,23 @@ export function Okey101Modal({
                     type="button"
                     onClick={handleOpenSeries}
                     disabled={!canOpenSeriesNow}
-                    title="Istakadaki geçerli per/serileri masaya aç (ilk açılışta 101+ puan)"
+                    title="Open valid runs/sets from your rack (101+ points required to open)"
                     className="px-2.5 py-1 bg-[#D97706] hover:bg-[#F59E0B] disabled:opacity-35 text-white border-2 border-[#111] shadow-[2px_2px_0_#111] text-xs font-bold cursor-pointer disabled:cursor-not-allowed"
                   >
-                    SERİ AÇ
+                    OPEN RUNS
                   </button>
                   {autoArrangeEnabled && (
                     <>
                       <button
                         type="button"
                         onClick={handleAutoArrangeSeries}
-                        title="Istakadaki taşları per/serilere göre otomatik diz"
+                        title="Auto-arrange tiles on your rack into runs & sets"
                         className="px-2.5 py-1 bg-[#23A55A] hover:bg-[#2DC26B] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] text-xs font-bold cursor-pointer"
                       >
-                        SERİ DİZ
+                        SORT RUNS
                       </button>
                       <span
-                        title="Istakadaki geçerli per/serilerin toplam puanı (101+ olunca açabilirsin)"
+                        title="Total points of valid runs/sets on your rack (101+ required to open)"
                         className={`min-w-[40px] text-center px-2 py-1 border-2 border-[#111] text-xs font-bold ${
                           rackEval.seriesPoints >= 101
                             ? 'bg-[#23A55A] text-white'
@@ -1406,7 +1406,7 @@ export function Okey101Modal({
                               }
                               title={
                                 isPlayableLayoff
-                                  ? 'İşlek taş! Masadaki açık per/seriye işlenebilir'
+                                  ? 'Playable layoff! Can be added to an open meld on the table'
                                   : isActualOkeyClient(tile, okeyColor, okeyNumber)
                                     ? 'OKEY (Joker)'
                                     : undefined

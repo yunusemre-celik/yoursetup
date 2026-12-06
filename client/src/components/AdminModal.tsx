@@ -50,7 +50,7 @@ export function AdminModal({
       .catch((err: unknown) => {
         setFeedback({
           type: 'err',
-          text: err instanceof Error ? err.message : 'Davet kodu alınamadı',
+          text: err instanceof Error ? err.message : 'Failed to fetch invite code',
         });
       })
       .finally(() => setLoadingInvite(false));
@@ -65,7 +65,7 @@ export function AdminModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      setFeedback({ type: 'err', text: 'Panoya kopyalanamadı.' });
+      setFeedback({ type: 'err', text: 'Failed to copy to clipboard.' });
     }
   }
 
@@ -75,11 +75,11 @@ export function AdminModal({
     try {
       const res = await api.rotateAdminInvite();
       setInviteCode(res.inviteCode);
-      setFeedback({ type: 'ok', text: 'Yeni davet kodu oluşturuldu.' });
+      setFeedback({ type: 'ok', text: 'New invite code generated.' });
     } catch (err: unknown) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Davet kodu yenilenemedi.',
+        text: err instanceof Error ? err.message : 'Failed to regenerate invite code.',
       });
     } finally {
       setRotating(false);
@@ -88,20 +88,20 @@ export function AdminModal({
 
   async function handleResetPassword(userId: number) {
     if (newPassword.trim().length < 4) {
-      setFeedback({ type: 'err', text: 'Şifre en az 4 karakter olmalıdır.' });
+      setFeedback({ type: 'err', text: 'Password must be at least 4 characters.' });
       return;
     }
     setBusyUserId(userId);
     setFeedback(null);
     try {
       await api.adminResetPassword(userId, newPassword.trim());
-      setFeedback({ type: 'ok', text: 'Kullanıcı şifresi sıfırlandı.' });
+      setFeedback({ type: 'ok', text: 'User password has been reset.' });
       setResetUserId(null);
       setNewPassword('');
     } catch (err: unknown) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Şifre sıfırlanamadı.',
+        text: err instanceof Error ? err.message : 'Failed to reset password.',
       });
     } finally {
       setBusyUserId(null);
@@ -113,12 +113,12 @@ export function AdminModal({
     setFeedback(null);
     try {
       await api.adminKickUser(userId);
-      setFeedback({ type: 'ok', text: 'Kullanıcı sunucudan atıldı.' });
+      setFeedback({ type: 'ok', text: 'User kicked from the server.' });
       setKickConfirmId(null);
     } catch (err: unknown) {
       setFeedback({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Kullanıcı atılamadı.',
+        text: err instanceof Error ? err.message : 'Failed to kick user.',
       });
     } finally {
       setBusyUserId(null);
@@ -138,7 +138,7 @@ export function AdminModal({
         <div className="px-5 py-4 bg-[var(--hz-bg-sidebar)] border-b border-black/25 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-[#FAA61A]" />
-            <h2 className="font-bold text-white text-base">Yönetici Paneli</h2>
+            <h2 className="font-bold text-white text-base">Admin Panel</h2>
           </div>
           <button
             type="button"
@@ -165,28 +165,28 @@ export function AdminModal({
           {/* Invite Code Section */}
           <div className="bg-[var(--hz-bg-sidebar)] rounded-lg p-4 border border-white/5 space-y-2.5">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#949BA4]">
-              Sunucu Davet Kodu
+              Server Invite Code
             </div>
             <div className="flex items-center gap-2">
               <div className="flex-1 bg-[var(--hz-bg-rail)] rounded-md px-3 py-2 font-mono text-sm text-white select-all truncate">
-                {loadingInvite ? 'Yükleniyor...' : inviteCode || '—'}
+                {loadingInvite ? 'Loading...' : inviteCode || '—'}
               </div>
               <button
                 type="button"
                 onClick={() => void handleCopy()}
                 disabled={!inviteCode}
-                title="Kopyala"
+                title="Copy"
                 className="px-3 py-2 rounded-md bg-[var(--hz-bg-hover)] hover:bg-[#404249] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
                 {copied ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-[#23A55A]" />
-                    <span>Kopyalandı</span>
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Kopyala</span>
+                    <span>Copy</span>
                   </>
                 )}
               </button>
@@ -194,22 +194,22 @@ export function AdminModal({
                 type="button"
                 onClick={() => void handleRotateInvite()}
                 disabled={rotating}
-                title="Yeni davet kodu üret"
+                title="Generate new invite code"
                 className="px-3 py-2 rounded-md bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${rotating ? 'animate-spin' : ''}`} />
-                <span>Yenile</span>
+                <span>Regenerate</span>
               </button>
             </div>
             <p className="text-[11px] text-[#949BA4]">
-              Davet kodunu yenilediğinizde eski kod artık kayıt için geçerli olmaz.
+              Regenerating the invite code will invalidate the previous code for new registrations.
             </p>
           </div>
 
           {/* Member Management */}
           <div className="space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#949BA4]">
-              Üyeler ({users.length})
+              Members ({users.length})
             </div>
 
             <div className="space-y-1.5">
@@ -242,7 +242,7 @@ export function AdminModal({
                             )}
                             {isSelf && (
                               <span className="text-[10px] bg-white/10 text-[#B5BAC1] px-1.5 py-0.5 rounded">
-                                Sen
+                                You
                               </span>
                             )}
                           </div>
@@ -264,7 +264,7 @@ export function AdminModal({
                           className="px-2 py-1 rounded text-xs font-medium bg-[var(--hz-bg-hover)] hover:bg-[#404249] text-[#DBDEE1] flex items-center gap-1 cursor-pointer"
                         >
                           <KeyRound className="w-3 h-3" />
-                          <span>Şifre Sıfırla</span>
+                          <span>Reset Password</span>
                         </button>
 
                         {!isSelf && (
@@ -278,7 +278,7 @@ export function AdminModal({
                             className="px-2 py-1 rounded text-xs font-medium bg-[#DA373C]/20 hover:bg-[#DA373C] text-[#FA777C] hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <UserX className="w-3 h-3" />
-                            <span>Sunucudan At</span>
+                            <span>Kick</span>
                           </button>
                         )}
                       </div>
@@ -291,7 +291,7 @@ export function AdminModal({
                           autoFocus
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="Yeni şifre (min 4 karakter)"
+                          placeholder="New password (min 4 characters)"
                           className="flex-1 bg-[var(--hz-bg-rail)] text-xs text-white rounded px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
                         />
                         <button
@@ -300,14 +300,14 @@ export function AdminModal({
                           onClick={() => void handleResetPassword(u.id)}
                           className="px-3 py-1.5 rounded bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] text-white text-xs font-medium cursor-pointer"
                         >
-                          Kaydet
+                          Save
                         </button>
                         <button
                           type="button"
                           onClick={() => setResetUserId(null)}
                           className="px-2 py-1.5 rounded text-xs text-[#949BA4] hover:text-white cursor-pointer"
                         >
-                          İptal
+                          Cancel
                         </button>
                       </div>
                     )}
@@ -315,7 +315,7 @@ export function AdminModal({
                     {isConfirmingKick && (
                       <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/5 text-xs">
                         <span className="text-[#FA777C]">
-                          <strong>{u.displayName || u.username}</strong> sunucudan atılsın mı?
+                          Kick <strong>{u.displayName || u.username}</strong> from the server?
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -324,14 +324,14 @@ export function AdminModal({
                             onClick={() => void handleKick(u.id)}
                             className="px-2.5 py-1 rounded bg-[#DA373C] hover:bg-[#A1282C] text-white font-medium cursor-pointer"
                           >
-                            Evet, At
+                            Yes, Kick
                           </button>
                           <button
                             type="button"
                             onClick={() => setKickConfirmId(null)}
                             className="px-2 py-1 rounded text-[#949BA4] hover:text-white cursor-pointer"
                           >
-                            Vazgeç
+                            Cancel
                           </button>
                         </div>
                       </div>

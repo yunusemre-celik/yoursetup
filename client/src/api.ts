@@ -26,7 +26,7 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `İstek başarısız (${res.status})`);
+    throw new Error(data.error || `Request failed (${res.status})`);
   }
   return data as T;
 }

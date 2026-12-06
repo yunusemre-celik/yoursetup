@@ -143,11 +143,11 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 const UNO_BOT_PROFILES = [
-  { username: 'bot_osman', displayName: 'Kahveci Osman (Bot)', avatarColor: '#D97706' },
-  { username: 'bot_huseyin', displayName: 'Çaycı Hüseyin (Bot)', avatarColor: '#059669' },
-  { username: 'bot_kemal', displayName: 'Usta Kemal (Bot)', avatarColor: '#2563EB' },
-  { username: 'bot_mehmet', displayName: 'Dayı Mehmet (Bot)', avatarColor: '#9333EA' },
-  { username: 'bot_ali', displayName: 'Tostçu Ali (Bot)', avatarColor: '#DC2626' },
+  { username: 'bot_osman', displayName: 'Barista Osman (Bot)', avatarColor: '#D97706' },
+  { username: 'bot_huseyin', displayName: 'Tea Master Huseyin (Bot)', avatarColor: '#059669' },
+  { username: 'bot_kemal', displayName: 'Master Kemal (Bot)', avatarColor: '#2563EB' },
+  { username: 'bot_mehmet', displayName: 'Uncle Mehmet (Bot)', avatarColor: '#9333EA' },
+  { username: 'bot_ali', displayName: 'Chef Ali (Bot)', avatarColor: '#DC2626' },
 ];
 
 export class UnoGame {
@@ -169,29 +169,29 @@ export class UnoGame {
 
   join(user: UnoPlayerInfo): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Oyun devam ederken katılamazsınız.' };
+      return { ok: false, error: 'Cannot join while a game is in progress.' };
     }
     if (this.players.some((p) => p.userId === user.userId)) {
       return { ok: true };
     }
     if (this.players.length >= 6) {
-      return { ok: false, error: 'Oda dolu (en fazla 6 oyuncu).' };
+      return { ok: false, error: 'Room is full (max 6 players).' };
     }
     this.players.push({
       ...user,
       hand: [],
       saidUno: false,
     });
-    this.lastAction = `${user.displayName} lobiye katıldı.`;
+    this.lastAction = `${user.displayName} joined the lobby.`;
     return { ok: true };
   }
 
   addBot(): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Oyun devam ederken bot eklenemez.' };
+      return { ok: false, error: 'Cannot add a bot while a game is in progress.' };
     }
     if (this.players.length >= 6) {
-      return { ok: false, error: 'Oda dolu (en fazla 6 oyuncu).' };
+      return { ok: false, error: 'Room is full (max 6 players).' };
     }
     const existingBotIds = new Set(this.players.filter((p) => p.isBot).map((p) => p.userId));
     let botId = -1;
@@ -206,22 +206,22 @@ export class UnoGame {
       hand: [],
       saidUno: false,
     });
-    this.lastAction = `🤖 ${profile.displayName} masaya oturdu.`;
+    this.lastAction = `🤖 ${profile.displayName} sat at the table.`;
     return { ok: true };
   }
 
   removeBot(): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Oyun devam ederken bot çıkarılamaz.' };
+      return { ok: false, error: 'Cannot remove a bot while a game is in progress.' };
     }
     for (let i = this.players.length - 1; i >= 0; i--) {
       if (this.players[i].isBot) {
         const [removed] = this.players.splice(i, 1);
-        this.lastAction = `🤖 ${removed.displayName} masadan kalktı.`;
+        this.lastAction = `🤖 ${removed.displayName} left the table.`;
         return { ok: true };
       }
     }
-    return { ok: false, error: 'Çıkarılacak bot yok.' };
+    return { ok: false, error: 'No bot to remove.' };
   }
 
   isCurrentTurnBot(): boolean {
@@ -285,7 +285,7 @@ export class UnoGame {
         if (this.players.length === 1) {
           this.status = 'finished';
           this.winnerId = this.players[0].userId;
-          this.lastAction = `${removed.displayName} ayrıldı. ${this.players[0].displayName} kazandı!`;
+          this.lastAction = `${removed.displayName} left. ${this.players[0].displayName} won!`;
         } else {
           this.reset();
         }
@@ -297,9 +297,9 @@ export class UnoGame {
       } else if (this.currentTurnIndex >= this.players.length) {
         this.currentTurnIndex = 0;
       }
-      this.lastAction = `${removed.displayName} oyundan ayrıldı.`;
+      this.lastAction = `${removed.displayName} left the game.`;
     } else {
-      this.lastAction = `${removed.displayName} lobiden ayrıldı.`;
+      this.lastAction = `${removed.displayName} left the lobby.`;
     }
 
     return { ok: true };
@@ -307,24 +307,24 @@ export class UnoGame {
 
   setStacking(enabled: boolean): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Katlama ayarı sadece lobide değiştirilebilir.' };
+      return { ok: false, error: 'Stacking can only be changed in the lobby.' };
     }
     this.stacking = Boolean(enabled);
     this.lastAction = this.stacking
-      ? '+2/+4 katlama açıldı.'
-      : '+2/+4 katlama kapatıldı.';
+      ? '+2/+4 stacking enabled.'
+      : '+2/+4 stacking disabled.';
     return { ok: true };
   }
 
   start(requesterId: number): { ok: boolean; error?: string } {
     if (this.status !== 'lobby' && this.status !== 'finished') {
-      return { ok: false, error: 'Oyun zaten başlamış.' };
+      return { ok: false, error: 'Game has already started.' };
     }
     if (!this.players.some((p) => p.userId === requesterId)) {
-      return { ok: false, error: 'Başlatmak için lobide olmalısınız.' };
+      return { ok: false, error: 'You must be in the lobby to start.' };
     }
     if (this.players.length < 2 || this.players.length > 6) {
-      return { ok: false, error: 'UNO için 2–6 oyuncu gereklidir.' };
+      return { ok: false, error: 'UNO requires 2–6 players.' };
     }
 
     this.drawPile = shuffle(createUnoDeck());
@@ -354,7 +354,7 @@ export class UnoGame {
     this.discardPile.push(firstCard);
     this.activeColor = firstCard.color === 'wild' ? 'red' : firstCard.color;
     this.status = 'playing';
-    this.lastAction = `Oyun başladı! Sıra ${this.players[0].displayName} oyuncusunda.`;
+    this.lastAction = `Game started! It's ${this.players[0].displayName}'s turn.`;
     return { ok: true };
   }
 
@@ -386,33 +386,33 @@ export class UnoGame {
     chosenColor?: UnoColor
   ): { ok: boolean; error?: string } {
     if (this.status !== 'playing') {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     const currentPlayer = this.players[this.currentTurnIndex];
     if (!currentPlayer || currentPlayer.userId !== userId) {
-      return { ok: false, error: 'Sıra sizde değil.' };
+      return { ok: false, error: 'It is not your turn.' };
     }
 
     const cardIdx = currentPlayer.hand.findIndex((c) => c.id === cardId);
     if (cardIdx === -1) {
-      return { ok: false, error: 'Kart elinizde değil.' };
+      return { ok: false, error: 'Card is not in your hand.' };
     }
 
     const card = currentPlayer.hand[cardIdx];
     const topCard = this.getTopCard();
     if (!topCard) {
-      return { ok: false, error: 'Masa kartı bulunamadı.' };
+      return { ok: false, error: 'Top discard card not found.' };
     }
 
     if (this.pendingDraw > 0) {
       if (!this.stacking) {
-        return { ok: false, error: 'Önce ceza kartlarını çekmelisiniz.' };
+        return { ok: false, error: 'You must draw the penalty cards first.' };
       }
       const canStack =
         (topCard.value === 'draw2' && (card.value === 'draw2' || card.value === 'wild4')) ||
         (topCard.value === 'wild4' && card.value === 'wild4');
       if (!canStack) {
-        return { ok: false, error: 'Bu kartla ceza katlanamaz.' };
+        return { ok: false, error: 'Cannot stack penalty with this card.' };
       }
     } else {
       const matches =
@@ -420,13 +420,13 @@ export class UnoGame {
         card.color === this.activeColor ||
         card.value === topCard.value;
       if (!matches) {
-        return { ok: false, error: 'Bu kart oynanamaz.' };
+        return { ok: false, error: 'This card cannot be played.' };
       }
     }
 
     if (card.color === 'wild') {
       if (!isValidUnoColor(chosenColor)) {
-        return { ok: false, error: 'Joker için geçerli bir renk seçmelisiniz.' };
+        return { ok: false, error: 'You must choose a valid color for a Wild card.' };
       }
     }
 
@@ -457,7 +457,7 @@ export class UnoGame {
         }
       }
       this.loserId = worstPlayer ? worstPlayer.userId : null;
-      this.lastAction = `🎉 ${currentPlayer.displayName} UNO'yu kazandı!`;
+      this.lastAction = `🎉 ${currentPlayer.displayName} won UNO!`;
       return { ok: true };
     }
 
@@ -468,29 +468,29 @@ export class UnoGame {
     if (card.value === 'reverse') {
       if (this.players.length === 2) {
         this.advanceTurn(2);
-        this.lastAction = `${currentPlayer.displayName} Yön Değiştir oynadı (2 kişide Pas!).`;
+        this.lastAction = `${currentPlayer.displayName} played Reverse (acts as Skip with 2 players!).`;
       } else {
         this.direction = (this.direction * -1) as 1 | -1;
         this.advanceTurn(1);
-        this.lastAction = `${currentPlayer.displayName} yönü değiştirdi!`;
+        this.lastAction = `${currentPlayer.displayName} reversed direction!`;
       }
     } else if (card.value === 'skip') {
       this.advanceTurn(2);
-      this.lastAction = `${currentPlayer.displayName} sıradaki oyuncuyu atladı!`;
+      this.lastAction = `${currentPlayer.displayName} skipped the next player!`;
     } else if (card.value === 'draw2') {
       this.pendingDraw += 2;
       this.advanceTurn(1);
-      this.lastAction = `${currentPlayer.displayName} +2 oynadı (bekleyen: +${this.pendingDraw}).`;
+      this.lastAction = `${currentPlayer.displayName} played +2 (pending: +${this.pendingDraw}).`;
     } else if (card.value === 'wild4') {
       this.pendingDraw += 4;
       this.advanceTurn(1);
-      this.lastAction = `${currentPlayer.displayName} +4 oynadı (${this.activeColor}, bekleyen: +${this.pendingDraw}).`;
+      this.lastAction = `${currentPlayer.displayName} played +4 (${this.activeColor}, pending: +${this.pendingDraw}).`;
     } else if (card.value === 'wild') {
       this.advanceTurn(1);
-      this.lastAction = `${currentPlayer.displayName} Joker oynadı (${this.activeColor}).`;
+      this.lastAction = `${currentPlayer.displayName} played Wild (${this.activeColor}).`;
     } else {
       this.advanceTurn(1);
-      this.lastAction = `${currentPlayer.displayName} ${card.color} ${card.value} oynadı.`;
+      this.lastAction = `${currentPlayer.displayName} played ${card.color} ${card.value}.`;
     }
 
     return { ok: true };
@@ -498,11 +498,11 @@ export class UnoGame {
 
   drawCard(userId: number): { ok: boolean; error?: string; drawn?: UnoCard[] } {
     if (this.status !== 'playing') {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     const currentPlayer = this.players[this.currentTurnIndex];
     if (!currentPlayer || currentPlayer.userId !== userId) {
-      return { ok: false, error: 'Sıra sizde değil.' };
+      return { ok: false, error: 'It is not your turn.' };
     }
 
     const count = this.pendingDraw > 0 ? this.pendingDraw : 1;
@@ -518,40 +518,40 @@ export class UnoGame {
     this.pendingDraw = 0;
     currentPlayer.saidUno = false;
     this.advanceTurn(1);
-    this.lastAction = `${currentPlayer.displayName} ${drawn.length} kart çekti.`;
+    this.lastAction = `${currentPlayer.displayName} drew ${drawn.length} card${drawn.length === 1 ? '' : 's'}.`;
     return { ok: true, drawn };
   }
 
   callUno(userId: number): { ok: boolean; error?: string } {
     if (this.status !== 'playing') {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     const player = this.players.find((p) => p.userId === userId);
     if (!player) {
-      return { ok: false, error: 'Oyuncu bulunamadı.' };
+      return { ok: false, error: 'Player not found.' };
     }
     if (player.hand.length > 2) {
-      return { ok: false, error: 'UNO demek için 1 veya 2 kartınız olmalı.' };
+      return { ok: false, error: 'You must have 1 or 2 cards to call UNO.' };
     }
     player.saidUno = true;
-    this.lastAction = `🔥 ${player.displayName} UNO dedi!`;
+    this.lastAction = `🔥 ${player.displayName} called UNO!`;
     return { ok: true };
   }
 
   catchUno(catcherId: number, targetUserId: number): { ok: boolean; error?: string } {
     if (this.status !== 'playing') {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     if (catcherId === targetUserId) {
-      return { ok: false, error: 'Kendinizi yakalayamazsınız.' };
+      return { ok: false, error: 'You cannot catch yourself.' };
     }
     const catcher = this.players.find((p) => p.userId === catcherId);
     const target = this.players.find((p) => p.userId === targetUserId);
     if (!catcher || !target) {
-      return { ok: false, error: 'Oyuncu bulunamadı.' };
+      return { ok: false, error: 'Player not found.' };
     }
     if (target.hand.length !== 1 || target.saidUno) {
-      return { ok: false, error: 'Bu oyuncu yakalanamaz.' };
+      return { ok: false, error: 'This player cannot be caught.' };
     }
 
     for (let i = 0; i < 2; i++) {
@@ -559,7 +559,7 @@ export class UnoGame {
       if (c) target.hand.push(c);
     }
     target.saidUno = false;
-    this.lastAction = `🚨 ${catcher.displayName}, ${target.displayName} oyuncusunu UNO demeden yakaladı (+2)!`;
+    this.lastAction = `🚨 ${catcher.displayName} caught ${target.displayName} not calling UNO (+2)!`;
     return { ok: true };
   }
 
@@ -580,7 +580,7 @@ export class UnoGame {
       p.hand = [];
       p.saidUno = false;
     }
-    this.lastAction = 'Oyun sıfırlandı.';
+    this.lastAction = 'Game reset.';
   }
 
   getPublicStateFor(userId: number): UnoPublicState {

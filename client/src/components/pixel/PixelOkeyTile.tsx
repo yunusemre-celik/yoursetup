@@ -36,7 +36,7 @@ export function PixelOkeyTile({
 
   if (faceDown || !tile) {
     return (
-      <svg viewBox="0 0 20 28" className={cls} aria-label="Okey Taşı">
+      <svg viewBox="0 0 20 28" className={cls} aria-label="Okey Tile">
         <rect x="0" y="0" width="20" height="28" fill="#111111" />
         <rect x="1" y="1" width="18" height="26" fill="#E8D8A4" />
         <rect x="2" y="2" width="16" height="24" fill="#F7E9B8" />
@@ -55,7 +55,7 @@ export function PixelOkeyTile({
     <svg
       viewBox="0 0 20 28"
       className={cls}
-      aria-label={tile.isFalseJoker ? 'Sahte Okey' : `${tile.color} ${tile.number}`}
+      aria-label={tile.isFalseJoker ? 'False Okey' : `${tile.color} ${tile.number}`}
     >
       {/* Crisp 1px outer black outline (or gold highlight if Okey / selected) */}
       <rect
@@ -89,7 +89,7 @@ export function PixelOkeyTile({
             fontWeight="700"
             fontFamily="'Inter', system-ui, sans-serif"
           >
-            S.O
+            F.O
           </text>
         </g>
       ) : (

@@ -26,7 +26,7 @@ export function PixelCafeSprite({
   if (itemId === 'cay') {
     // Classic Turkish ince belli çay + metallic spoon + saucer (matching reference)
     return (
-      <svg viewBox="0 0 24 24" className={cls} aria-label="Çay">
+      <svg viewBox="0 0 24 24" className={cls} aria-label="Turkish Tea">
         {/* Hot steam when not empty */}
         {clamped > 0 && (
           <g className="animate-steam">
@@ -93,7 +93,7 @@ export function PixelCafeSprite({
   if (itemId === 'rezene') {
     // Plump yellow mug with warm fennel tea (sarı tombul fincanda rezene çayı)
     return (
-      <svg viewBox="0 0 24 24" className={cls} aria-label="Rezene Çayı">
+      <svg viewBox="0 0 24 24" className={cls} aria-label="Herbal Tea">
         {clamped > 0 && (
           <g className="animate-steam">
             <rect x="8" y="2" width="1" height="2" fill="#FEF08A" opacity="0.85" />
@@ -135,7 +135,7 @@ export function PixelCafeSprite({
   if (itemId === 'beypazari') {
     // Iconic green glass Beypazarı bottle (matching reference)
     return (
-      <svg viewBox="0 0 24 24" className={cls} aria-label="Beypazarı Maden Suyu">
+      <svg viewBox="0 0 24 24" className={cls} aria-label="Sparkling Water">
         {/* Bottle shadow */}
         <rect x="7" y="21" width="10" height="1" fill="#111111" opacity="0.5" />
 
@@ -177,7 +177,7 @@ export function PixelCafeSprite({
   if (itemId === 'su') {
     // Crisp clear glass of water
     return (
-      <svg viewBox="0 0 24 24" className={cls} aria-label="Su">
+      <svg viewBox="0 0 24 24" className={cls} aria-label="Water">
         <rect x="6" y="4" width="12" height="1" fill="#111111" />
         <rect x="6" y="5" width="12" height="15" fill="#111111" />
         <rect x="7" y="20" width="10" height="1" fill="#111111" />
@@ -203,7 +203,7 @@ export function PixelCafeSprite({
 
   // Karışık Tost on a pixel plate
   return (
-    <svg viewBox="0 0 24 24" className={cls} aria-label="Karışık Tost">
+    <svg viewBox="0 0 24 24" className={cls} aria-label="Grilled Toast">
       {/* Plate */}
       <rect x="2" y="16" width="20" height="4" fill="#111111" />
       <rect x="3" y="17" width="18" height="2" fill="#F1F5F9" />

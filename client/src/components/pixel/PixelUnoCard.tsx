@@ -53,7 +53,7 @@ export function PixelUnoCard({
       <svg
         viewBox="0 0 28 40"
         className={`${sizeCls} pixel-crisp select-none shrink-0 ${className}`}
-        aria-label="UNO Kartı"
+        aria-label="UNO Card"
       >
         {/* Outer white border */}
         <rect x="0" y="0" width="28" height="40" fill="#FFFFFF" />

@@ -213,7 +213,7 @@ export function attachSocketServer(
         unoGame.winnerId,
         reward,
         'uno_win',
-        `UNO galibiyeti (${unoGame.players.length} kişi)`
+        `UNO victory (${unoGame.players.length} players)`
       );
     }
 
@@ -227,7 +227,7 @@ export function attachSocketServer(
         loserPlayer.userId,
         -tabPaid,
         'uno_tab_loss',
-        `UNO masa adisyonu (${tabSummary})`
+        `UNO table tab (${tabSummary})`
       );
     } else if (loserPlayer && !loserPlayer.isBot) {
       const lu = getUserById(db, loserPlayer.userId);
@@ -236,7 +236,7 @@ export function attachSocketServer(
 
     unoGame.settlement = {
       winnerId: unoGame.winnerId,
-      winnerName: winnerPlayer?.displayName ?? 'Kazanan',
+      winnerName: winnerPlayer?.displayName ?? 'Winner',
       winnerReward: winnerPlayer?.isBot ? 0 : reward,
       winnerNewBalance,
       loserId: loserPlayer?.userId ?? null,
@@ -291,7 +291,7 @@ export function attachSocketServer(
         okeyGame.winnerId,
         reward,
         'okey101_win',
-        `Okey 101 galibiyeti (${okeyGame.players.length} kişi)`
+        `Okey 101 victory (${okeyGame.players.length} players)`
       );
     }
 
@@ -305,7 +305,7 @@ export function attachSocketServer(
         loserPlayer.userId,
         -tabPaid,
         'okey101_tab_loss',
-        `Okey 101 masa adisyonu (${tabSummary})`
+        `Okey 101 table tab (${tabSummary})`
       );
     } else if (loserPlayer && !loserPlayer.isBot) {
       const lu = getUserById(db, loserPlayer.userId);
@@ -314,7 +314,7 @@ export function attachSocketServer(
 
     okeyGame.settlement = {
       winnerId: okeyGame.winnerId,
-      winnerName: winnerPlayer?.displayName ?? 'Kazanan',
+      winnerName: winnerPlayer?.displayName ?? 'Winner',
       winnerIsBot: Boolean(winnerPlayer?.isBot),
       winnerReward: winnerPlayer?.isBot ? 0 : reward,
       winnerNewBalance,
@@ -511,11 +511,11 @@ export function attachSocketServer(
           typeof payload?.content === 'string' ? payload.content.trim() : '';
 
         if (!Number.isInteger(channelId) || channelId <= 0) {
-          ack?.({ ok: false, error: 'Geçersiz kanal.' });
+          ack?.({ ok: false, error: 'Invalid channel.' });
           return;
         }
         if (content.length === 0 || content.length > 2000) {
-          ack?.({ ok: false, error: 'Mesaj 1–2000 karakter olmalıdır.' });
+          ack?.({ ok: false, error: 'Message must be 1–2000 characters.' });
           return;
         }
 
@@ -523,7 +523,7 @@ export function attachSocketServer(
           .prepare("SELECT id FROM channels WHERE id = ? AND type = 'text'")
           .get(channelId);
         if (!channel) {
-          ack?.({ ok: false, error: 'Metin kanalı bulunamadı.' });
+          ack?.({ ok: false, error: 'Text channel not found.' });
           return;
         }
 
@@ -548,7 +548,7 @@ export function attachSocketServer(
 
         const message = getMessageById(db, Number(info.lastInsertRowid));
         if (!message) {
-          ack?.({ ok: false, error: 'Mesaj kaydedilemedi.' });
+          ack?.({ ok: false, error: 'Failed to save message.' });
           return;
         }
 
@@ -581,11 +581,11 @@ export function attachSocketServer(
           typeof payload?.content === 'string' ? payload.content.trim() : '';
 
         if (!Number.isInteger(receiverId) || receiverId <= 0) {
-          ack?.({ ok: false, error: 'Geçersiz alıcı.' });
+          ack?.({ ok: false, error: 'Invalid recipient.' });
           return;
         }
         if (content.length === 0 || content.length > 2000) {
-          ack?.({ ok: false, error: 'Mesaj 1–2000 karakter olmalıdır.' });
+          ack?.({ ok: false, error: 'Message must be 1–2000 characters.' });
           return;
         }
 
@@ -593,7 +593,7 @@ export function attachSocketServer(
           .prepare('SELECT id FROM users WHERE id = ?')
           .get(receiverId);
         if (!receiver) {
-          ack?.({ ok: false, error: 'Alıcı bulunamadı.' });
+          ack?.({ ok: false, error: 'Recipient not found.' });
           return;
         }
 
@@ -954,7 +954,7 @@ export function attachSocketServer(
       broadcastOkeyState();
     });
 
-    // ─── Kıraathane Cafe / Adisyon Events ───────────────────────────────
+    // ─── Cafe / Table Tab Events ────────────────────────────────────────
     socket.on('cafe:get', (payload?: { tableId?: unknown }) => {
       const table = getCafeTable(payload?.tableId);
       socket.emit('cafe:state', table.getPublicState());
@@ -967,7 +967,7 @@ export function attachSocketServer(
         ack?: (res: { ok: boolean; error?: string }) => void
       ) => {
         if (!isValidCafeItemId(payload?.itemId)) {
-          if (typeof ack === 'function') ack({ ok: false, error: 'Geçersiz menü ürünü.' });
+          if (typeof ack === 'function') ack({ ok: false, error: 'Invalid menu item.' });
           return;
         }
         const table = getCafeTable(payload?.tableId);
@@ -1021,7 +1021,7 @@ export function attachSocketServer(
       ) => {
         if (watchState.queue.length >= MAX_WATCH_QUEUE) {
           if (typeof ack === 'function') {
-            ack({ ok: false, error: `Kuyruk dolu (en fazla ${MAX_WATCH_QUEUE} video).` });
+            ack({ ok: false, error: `Queue is full (max ${MAX_WATCH_QUEUE} videos).` });
           }
           return;
         }
@@ -1029,7 +1029,7 @@ export function attachSocketServer(
         const videoId = extractYouTubeVideoId(rawUrl);
         if (!videoId) {
           if (typeof ack === 'function') {
-            ack({ ok: false, error: 'Geçerli bir YouTube bağlantısı girin.' });
+            ack({ ok: false, error: 'Enter a valid YouTube URL.' });
           }
           return;
         }

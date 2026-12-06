@@ -32,7 +32,7 @@ export function createMessagesRouter(
   router.patch('/:id', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz mesaj ID.' });
+      res.status(400).json({ error: 'Invalid message ID.' });
       return;
     }
 
@@ -41,18 +41,18 @@ export function createMessagesRouter(
       .get(id) as { id: number; user_id: number; channel_id: number } | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Mesaj bulunamadı.' });
+      res.status(404).json({ error: 'Message not found.' });
       return;
     }
 
     if (existing.user_id !== req.user!.id) {
-      res.status(403).json({ error: 'Sadece kendi mesajınızı düzenleyebilirsiniz.' });
+      res.status(403).json({ error: 'You can only edit your own messages.' });
       return;
     }
 
     const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
     if (content.length < 1 || content.length > 2000) {
-      res.status(400).json({ error: 'Mesaj 1–2000 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Message must be 1–2000 characters.' });
       return;
     }
 
@@ -70,7 +70,7 @@ export function createMessagesRouter(
   router.delete('/:id', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz mesaj ID.' });
+      res.status(400).json({ error: 'Invalid message ID.' });
       return;
     }
 
@@ -79,12 +79,12 @@ export function createMessagesRouter(
       .get(id) as { id: number; user_id: number; channel_id: number } | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Mesaj bulunamadı.' });
+      res.status(404).json({ error: 'Message not found.' });
       return;
     }
 
     if (existing.user_id !== req.user!.id && !req.user!.isAdmin) {
-      res.status(403).json({ error: 'Bu mesajı silme yetkiniz yok.' });
+      res.status(403).json({ error: 'You do not have permission to delete this message.' });
       return;
     }
 
@@ -96,7 +96,7 @@ export function createMessagesRouter(
   router.post('/:id/pin', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz mesaj ID.' });
+      res.status(400).json({ error: 'Invalid message ID.' });
       return;
     }
 
@@ -105,7 +105,7 @@ export function createMessagesRouter(
       .get(id) as { id: number; pinned: number } | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Mesaj bulunamadı.' });
+      res.status(404).json({ error: 'Message not found.' });
       return;
     }
 
@@ -122,7 +122,7 @@ export function createMessagesRouter(
   router.post('/:id/reactions', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz mesaj ID.' });
+      res.status(400).json({ error: 'Invalid message ID.' });
       return;
     }
 
@@ -131,13 +131,13 @@ export function createMessagesRouter(
       .get(id) as { id: number; channel_id: number } | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Mesaj bulunamadı.' });
+      res.status(404).json({ error: 'Message not found.' });
       return;
     }
 
     const emoji = typeof req.body?.emoji === 'string' ? req.body.emoji.trim() : '';
     if (emoji.length < 1 || emoji.length > 8) {
-      res.status(400).json({ error: 'Emoji 1–8 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Emoji must be 1–8 characters.' });
       return;
     }
 

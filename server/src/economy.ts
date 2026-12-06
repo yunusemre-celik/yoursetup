@@ -11,11 +11,11 @@ export interface CafeMenuItem {
 }
 
 export const CAFE_MENU: readonly CafeMenuItem[] = [
-  { id: 'su', name: 'Su', price: 10, maxSteps: 3, verb: 'İç' },
-  { id: 'cay', name: 'Çay', price: 15, maxSteps: 3, verb: 'İç' },
-  { id: 'beypazari', name: 'Beypazarı Maden Suyu', price: 20, maxSteps: 3, verb: 'İç' },
-  { id: 'rezene', name: 'Rezene Çayı', price: 25, maxSteps: 3, verb: 'İç' },
-  { id: 'tost', name: 'Karışık Tost', price: 65, maxSteps: 3, verb: 'Ye' },
+  { id: 'su', name: 'Water', price: 10, maxSteps: 3, verb: 'Drink' },
+  { id: 'cay', name: 'Turkish Tea', price: 15, maxSteps: 3, verb: 'Drink' },
+  { id: 'beypazari', name: 'Sparkling Water', price: 20, maxSteps: 3, verb: 'Drink' },
+  { id: 'rezene', name: 'Herbal Tea', price: 25, maxSteps: 3, verb: 'Drink' },
+  { id: 'tost', name: 'Grilled Toast', price: 65, maxSteps: 3, verb: 'Eat' },
 ] as const;
 
 export function isValidCafeItemId(val: unknown): val is CafeItemId {
@@ -225,7 +225,7 @@ export class TableCafeState {
     itemId: CafeItemId
   ): { ok: boolean; error?: string } {
     if (this.orders.length >= 200) {
-      return { ok: false, error: 'Masa adisyonu maksimum limite ulaştı.' };
+      return { ok: false, error: 'Table tab has reached its maximum limit.' };
     }
     const item = getCafeMenuItem(itemId);
     const prev = this.slots.get(userId);
@@ -253,10 +253,10 @@ export class TableCafeState {
   consumeItem(userId: number): { ok: boolean; error?: string; remainingSteps?: number } {
     const slot = this.slots.get(userId);
     if (!slot) {
-      return { ok: false, error: 'Önünde içecek veya yiyecek yok.' };
+      return { ok: false, error: 'You have no drink or food in front of you.' };
     }
     if (slot.remainingSteps <= 0) {
-      return { ok: false, error: 'Bitti! Yenisini söyle.' };
+      return { ok: false, error: 'Finished! Order another one.' };
     }
     slot.remainingSteps -= 1;
     slot.updatedAt = Date.now();
@@ -264,7 +264,7 @@ export class TableCafeState {
   }
 
   summarizeTab(): string {
-    if (this.orders.length === 0) return 'Adisyon boş';
+    if (this.orders.length === 0) return 'Tab is empty';
     const counts = new Map<string, number>();
     for (const o of this.orders) {
       counts.set(o.itemName, (counts.get(o.itemName) ?? 0) + 1);

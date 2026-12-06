@@ -27,7 +27,7 @@ function SpoilerSpan({ text }: { text: string }) {
   return (
     <span
       onClick={() => setRevealed((v) => !v)}
-      title={revealed ? 'Gizle' : 'Spoilerı göster'}
+      title={revealed ? 'Hide' : 'Reveal spoiler'}
       className={`rounded px-1 py-0.5 cursor-pointer transition-colors ${
         revealed
           ? 'bg-white/10 text-[#DBDEE1]'
@@ -150,7 +150,7 @@ export function DmPanel({
             className="flex items-center gap-1 text-xs font-medium text-[#B5BAC1] hover:text-white bg-[var(--hz-bg-panel)] hover:bg-[var(--hz-bg-hover)] px-2.5 py-1.5 rounded-md transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Kanala Dön</span>
+            <span>Back to Channel</span>
           </button>
 
           <div className="relative shrink-0">
@@ -182,7 +182,7 @@ export function DmPanel({
         <button
           type="button"
           onClick={onToggleMembers}
-          title="Üye Listesi"
+          title="Member List"
           className="text-[#B5BAC1] hover:text-white p-1.5 rounded hover:bg-[var(--hz-bg-hover)] cursor-pointer"
         >
           <Users className="w-5 h-5" />
@@ -193,7 +193,7 @@ export function DmPanel({
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
         {loading ? (
           <div className="text-sm text-[#949BA4] py-8 text-center">
-            Özel mesajlar yükleniyor...
+            Loading direct messages...
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 px-2">
@@ -205,8 +205,8 @@ export function DmPanel({
             </div>
             <h3 className="text-2xl font-bold text-white">{targetName}</h3>
             <p className="text-sm text-[#949BA4] mt-1">
-              Bu, <span className="text-white font-medium">{targetName}</span> ile özel mesaj
-              geçmişinin başlangıcı.
+              This is the beginning of your direct message history with{' '}
+              <span className="text-white font-medium">{targetName}</span>.
             </p>
           </div>
         ) : (
@@ -274,7 +274,7 @@ export function DmPanel({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={`@${targetName} kişisine mesaj yaz...`}
+            placeholder={`Message @${targetName}...`}
             className="flex-1 bg-transparent text-[#DBDEE1] placeholder-[#6D6F78] text-[15px] resize-none outline-none max-h-36 py-1"
           />
           <button

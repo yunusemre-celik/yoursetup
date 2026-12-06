@@ -48,11 +48,11 @@ export function PixelGameTable({
 
   const mySlot = cafeState?.slots[currentUserId] ?? null;
   const menuItems = cafeState?.menu ?? [
-    { id: 'su' as CafeItemId, name: 'Su', price: 10, maxSteps: 3, verb: 'İç' },
-    { id: 'cay' as CafeItemId, name: 'Çay', price: 15, maxSteps: 3, verb: 'İç' },
-    { id: 'beypazari' as CafeItemId, name: 'Beypazarı Maden Suyu', price: 20, maxSteps: 3, verb: 'İç' },
-    { id: 'rezene' as CafeItemId, name: 'Rezene Çayı', price: 25, maxSteps: 3, verb: 'İç' },
-    { id: 'tost' as CafeItemId, name: 'Karışık Tost', price: 65, maxSteps: 3, verb: 'Ye' },
+    { id: 'su' as CafeItemId, name: 'Water', price: 10, maxSteps: 3, verb: 'Drink' },
+    { id: 'cay' as CafeItemId, name: 'Turkish Tea', price: 15, maxSteps: 3, verb: 'Drink' },
+    { id: 'beypazari' as CafeItemId, name: 'Sparkling Water', price: 20, maxSteps: 3, verb: 'Drink' },
+    { id: 'rezene' as CafeItemId, name: 'Herbal Tea', price: 25, maxSteps: 3, verb: 'Drink' },
+    { id: 'tost' as CafeItemId, name: 'Grilled Toast', price: 65, maxSteps: 3, verb: 'Eat' },
   ];
   const myMenuItem = mySlot ? menuItems.find((m) => m.id === mySlot.itemId) : null;
 
@@ -94,10 +94,10 @@ export function PixelGameTable({
                 setMenuOpen(false);
               }}
               className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F7E9B8] hover:bg-[#FFF5D1] text-[#111] border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold cursor-pointer"
-              title="Masa Adisyonu"
+              title="Table Tab"
             >
               <Receipt className="w-3.5 h-3.5" />
-              <span>Adisyon: {cafeState?.totalTab ?? 0} ₺</span>
+              <span>Tab: {cafeState?.totalTab ?? 0} ₺</span>
             </button>
 
             {/* Kıraathane Menü Button */}
@@ -110,7 +110,7 @@ export function PixelGameTable({
               className="flex items-center gap-1.5 px-2.5 py-1 bg-[#D97706] hover:bg-[#F59E0B] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold cursor-pointer"
             >
               <Coffee className="w-3.5 h-3.5" />
-              <span>İkram Söyle</span>
+              <span>Order Cafe</span>
             </button>
 
             {headerRight}
@@ -119,7 +119,7 @@ export function PixelGameTable({
               type="button"
               onClick={onClose}
               className="p-1 text-[#F7E9B8] hover:text-white bg-[#3A2821] border-2 border-[#111] cursor-pointer"
-              title="Kapat"
+              title="Close"
             >
               <X className="w-4 h-4" />
             </button>
@@ -142,7 +142,7 @@ export function PixelGameTable({
             <div className="absolute right-3 top-3 z-30 w-72 bg-[#4A352D] border-4 border-[#111] shadow-[5px_5px_0_#000] p-3 space-y-2">
               <div className="flex items-center justify-between border-b-2 border-[#111] pb-1.5">
                 <span className="font-pixel text-sm font-bold text-[#F7E9B8]">
-                  ☕ KIRAATHANE MENÜSÜ
+                  ☕ CAFE MENU
                 </span>
                 <button
                   type="button"
@@ -176,7 +176,7 @@ export function PixelGameTable({
                 ))}
               </div>
               <p className="text-[10px] text-[#E6D5B8]/80 font-pixel">
-                * Tüm siparişler masa adisyonuna yazılır, kaybeden öder!
+                * All orders go on the table tab — the loser pays!
               </p>
             </div>
           )}
@@ -185,7 +185,7 @@ export function PixelGameTable({
           {receiptOpen && (
             <div className="absolute right-3 top-3 z-30 w-72 bg-[#F7E9B8] text-[#111] border-4 border-[#111] shadow-[5px_5px_0_#000] p-3 space-y-2">
               <div className="flex items-center justify-between border-b-2 border-dashed border-[#111] pb-1.5">
-                <span className="font-pixel text-sm font-bold">🧾 MASA ADİSYONU</span>
+                <span className="font-pixel text-sm font-bold">🧾 TABLE TAB</span>
                 <button
                   type="button"
                   onClick={() => setReceiptOpen(false)}
@@ -196,7 +196,7 @@ export function PixelGameTable({
               </div>
               {!cafeState || cafeState.orders.length === 0 ? (
                 <div className="text-xs font-pixel py-3 text-center opacity-75">
-                  Henüz sipariş verilmedi.
+                  No orders yet.
                 </div>
               ) : (
                 <div className="max-h-48 overflow-y-auto space-y-1 text-xs font-pixel">
@@ -214,7 +214,7 @@ export function PixelGameTable({
                 </div>
               )}
               <div className="flex items-center justify-between border-t-2 border-dashed border-[#111] pt-1.5 font-pixel text-sm font-bold">
-                <span>TOPLAM</span>
+                <span>TOTAL</span>
                 <span>{cafeState?.totalTab ?? 0} ₺</span>
               </div>
             </div>
@@ -263,7 +263,7 @@ export function PixelGameTable({
                       <div
                         key={`${oppSlot.userId}-${oppSlot.servedCount}`}
                         className="animate-plate-swap pl-1 border-l-2 border-[#111]/40"
-                        title={`Kalan: ${oppSlot.remainingSteps}/${oppSlot.maxSteps}`}
+                        title={`Left: ${oppSlot.remainingSteps}/${oppSlot.maxSteps}`}
                       >
                         <PixelCafeSprite
                           itemId={oppSlot.itemId}
@@ -315,13 +315,13 @@ export function PixelGameTable({
 
                 <div className="text-left lg:text-center">
                   <div className="font-pixel text-[11px] font-bold text-[#F7E9B8]">
-                    {myMenuItem ? myMenuItem.name : 'Masa Boş'}
+                    {myMenuItem ? myMenuItem.name : 'Empty Coaster'}
                   </div>
                   {mySlot && (
                     <div className="font-pixel text-[10px] text-[#FFE600]">
                       {mySlot.remainingSteps > 0
-                        ? `${mySlot.remainingSteps}/${mySlot.maxSteps} kaldı`
-                        : 'Bitti!'}
+                        ? `${mySlot.remainingSteps}/${mySlot.maxSteps} left`
+                        : 'Empty!'}
                     </div>
                   )}
                 </div>
@@ -334,7 +334,7 @@ export function PixelGameTable({
                     onClick={handleSipClick}
                     className="px-2.5 py-1 bg-[#2E6F4E] hover:bg-[#38865E] text-[#F7E9B8] border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold cursor-pointer active:translate-y-0.5"
                   >
-                    {myMenuItem?.verb ?? 'İç'}
+                    {myMenuItem?.verb ?? 'Drink'}
                   </button>
                 ) : (
                   <button
@@ -342,7 +342,7 @@ export function PixelGameTable({
                     onClick={() => onOrderItem(mySlot?.itemId ?? 'cay')}
                     className="px-2.5 py-1 bg-[#D97706] hover:bg-[#F59E0B] text-white border-2 border-[#111] shadow-[2px_2px_0_#111] font-pixel text-xs font-bold cursor-pointer active:translate-y-0.5 animate-pulse"
                   >
-                    {mySlot ? `${myMenuItem?.name ?? 'Çay'} Söyle` : 'Çay Söyle (15 ₺)'}
+                    {mySlot ? `Order ${myMenuItem?.name ?? 'Turkish Tea'}` : 'Order Tea (15 ₺)'}
                   </button>
                 )}
                 <button
@@ -352,9 +352,9 @@ export function PixelGameTable({
                     setReceiptOpen(false);
                   }}
                   className="px-2 py-1 bg-[#6B5046] hover:bg-[#7D5E52] text-[#F7E9B8] border-2 border-[#111] font-pixel text-xs cursor-pointer"
-                  title="Menüyü Aç"
+                  title="Open Menu"
                 >
-                  Menü
+                  Menu
                 </button>
               </div>
             </div>

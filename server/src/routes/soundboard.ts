@@ -237,7 +237,7 @@ async function streamMyInstantsAudio(audioUrl: string, res: Response): Promise<v
   });
 
   if (!upstream.ok || !upstream.body) {
-    res.status(502).json({ error: 'Ses akışı alınamadı.' });
+    res.status(502).json({ error: 'Failed to fetch audio stream.' });
     return;
   }
 
@@ -260,7 +260,7 @@ async function streamMyInstantsAudio(audioUrl: string, res: Response): Promise<v
   } catch {
     reader.cancel().catch(() => {});
     if (!res.headersSent) {
-      res.status(502).json({ error: 'Ses akışı kesildi.' });
+      res.status(502).json({ error: 'Audio stream interrupted.' });
     } else {
       res.end();
     }
@@ -294,7 +294,7 @@ export function createSoundboardRouter(
   router.get('/myinstants/search', async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (q.length < 1 || q.length > 60) {
-      res.status(400).json({ error: 'Arama sorgusu 1–60 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Search query must be 1–60 characters.' });
       return;
     }
 
@@ -311,7 +311,7 @@ export function createSoundboardRouter(
       });
 
       if (!upstream.ok) {
-        res.status(502).json({ error: 'MyInstants arama yanıt vermedi.' });
+        res.status(502).json({ error: 'MyInstants search did not respond.' });
         return;
       }
 
@@ -319,7 +319,7 @@ export function createSoundboardRouter(
       const results = extractMyInstantsResults(html);
       res.json({ results });
     } catch {
-      res.status(502).json({ error: 'MyInstants araması başarısız oldu.' });
+      res.status(502).json({ error: 'MyInstants search failed.' });
     }
   });
 
@@ -327,7 +327,7 @@ export function createSoundboardRouter(
     const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
     const audioUrl = parseMyInstantsAudioUrl(rawUrl);
     if (!audioUrl) {
-      res.status(400).json({ error: 'Geçersiz MyInstants ses bağlantısı.' });
+      res.status(400).json({ error: 'Invalid MyInstants audio URL.' });
       return;
     }
 
@@ -335,7 +335,7 @@ export function createSoundboardRouter(
       await streamMyInstantsAudio(audioUrl, res);
     } catch {
       if (!res.headersSent) {
-        res.status(502).json({ error: 'MyInstants önizleme alınamadı.' });
+        res.status(502).json({ error: 'Failed to fetch MyInstants preview.' });
       }
     }
   });
@@ -345,7 +345,7 @@ export function createSoundboardRouter(
     const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
 
     if (rawName.length > 32) {
-      res.status(400).json({ error: 'Ses adı en fazla 32 karakter olabilir.' });
+      res.status(400).json({ error: 'Sound name can be at most 32 characters.' });
       return;
     }
 
@@ -353,7 +353,7 @@ export function createSoundboardRouter(
       db.prepare('SELECT COUNT(*) as c FROM soundboard').get() as { c: number }
     ).c;
     if (totalCount >= MAX_TOTAL_SOUNDS) {
-      res.status(400).json({ error: `En fazla ${MAX_TOTAL_SOUNDS} ses eklenebilir.` });
+      res.status(400).json({ error: `At most ${MAX_TOTAL_SOUNDS} sounds can be added.` });
       return;
     }
 
@@ -364,7 +364,7 @@ export function createSoundboardRouter(
       const pageUrl = parseMyInstantsPageUrl(rawUrl);
       if (!pageUrl) {
         res.status(400).json({
-          error: 'Sadece geçerli myinstants.com ses veya sayfa bağlantıları desteklenir.',
+          error: 'Only valid myinstants.com audio or page URLs are supported.',
         });
         return;
       }
@@ -380,19 +380,19 @@ export function createSoundboardRouter(
           },
         });
         if (!upstream.ok) {
-          res.status(502).json({ error: 'MyInstants sayfası alınamadı.' });
+          res.status(502).json({ error: 'Failed to fetch MyInstants page.' });
           return;
         }
         const html = await readTextUpTo(upstream, MYINSTANTS_HTML_MAX_BYTES);
         const extracted = extractMyInstantsResults(html);
         if (extracted.length === 0) {
-          res.status(400).json({ error: 'Sayfada geçerli MP3 sesi bulunamadı.' });
+          res.status(400).json({ error: 'No valid MP3 audio found on the page.' });
           return;
         }
         audioUrl = extracted[0].audioUrl;
         derivedName = extracted[0].name;
       } catch {
-        res.status(502).json({ error: 'MyInstants sayfası okunamadı.' });
+        res.status(502).json({ error: 'Failed to read MyInstants page.' });
         return;
       }
     }
@@ -436,12 +436,12 @@ export function createSoundboardRouter(
     const rawBase64 = typeof req.body?.dataBase64 === 'string' ? req.body.dataBase64.trim() : '';
 
     if (name.length < 1 || name.length > 32) {
-      res.status(400).json({ error: 'Ses adı 1–32 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Sound name must be 1–32 characters.' });
       return;
     }
 
     if (!rawBase64) {
-      res.status(400).json({ error: 'Ses verisi gerekli.' });
+      res.status(400).json({ error: 'Audio data is required.' });
       return;
     }
 
@@ -449,7 +449,7 @@ export function createSoundboardRouter(
       db.prepare('SELECT COUNT(*) as c FROM soundboard').get() as { c: number }
     ).c;
     if (totalCount >= MAX_TOTAL_SOUNDS) {
-      res.status(400).json({ error: `En fazla ${MAX_TOTAL_SOUNDS} ses eklenebilir.` });
+      res.status(400).json({ error: `At most ${MAX_TOTAL_SOUNDS} sounds can be added.` });
       return;
     }
 
@@ -457,7 +457,7 @@ export function createSoundboardRouter(
       db.prepare("SELECT COUNT(*) as c FROM soundboard WHERE filename != ''").get() as { c: number }
     ).c;
     if (diskCount >= MAX_DISK_SOUNDS) {
-      res.status(400).json({ error: `En fazla ${MAX_DISK_SOUNDS} ses dosyası yüklenebilir.` });
+      res.status(400).json({ error: `At most ${MAX_DISK_SOUNDS} sound files can be uploaded.` });
       return;
     }
 
@@ -469,25 +469,25 @@ export function createSoundboardRouter(
         : rawBase64;
 
     if (!/^[A-Za-z0-9+/=\s]+$/.test(b64Clean)) {
-      res.status(400).json({ error: 'Geçersiz base64 verisi.' });
+      res.status(400).json({ error: 'Invalid base64 data.' });
       return;
     }
 
     const buffer = Buffer.from(b64Clean, 'base64');
     if (buffer.length === 0) {
-      res.status(400).json({ error: 'Boş ses dosyası.' });
+      res.status(400).json({ error: 'Empty audio file.' });
       return;
     }
 
     if (buffer.length > MAX_SOUND_BYTES) {
-      res.status(413).json({ error: 'Ses dosyası en fazla 250 KB olabilir.' });
+      res.status(413).json({ error: 'Audio file must be at most 250 KB.' });
       return;
     }
 
     const detected = detectAudioMagic(buffer);
     if (!detected) {
       res.status(400).json({
-        error: 'Geçersiz ses formatı. Sadece MP3, WAV, OGG veya WebM desteklenir.',
+        error: 'Invalid audio format. Only MP3, WAV, OGG, or WebM are supported.',
       });
       return;
     }
@@ -531,7 +531,7 @@ export function createSoundboardRouter(
   router.get('/:id/audio', async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz ses ID.' });
+      res.status(400).json({ error: 'Invalid sound ID.' });
       return;
     }
 
@@ -540,21 +540,21 @@ export function createSoundboardRouter(
       .get(id) as { filename: string; mime_type: string; source_url: string | null } | undefined;
 
     if (!row) {
-      res.status(404).json({ error: 'Ses bulunamadı.' });
+      res.status(404).json({ error: 'Sound not found.' });
       return;
     }
 
     if (row.source_url) {
       const validUrl = parseMyInstantsAudioUrl(row.source_url);
       if (!validUrl) {
-        res.status(400).json({ error: 'Geçersiz ses kaynağı.' });
+        res.status(400).json({ error: 'Invalid audio source.' });
         return;
       }
       try {
         await streamMyInstantsAudio(validUrl, res);
       } catch {
         if (!res.headersSent) {
-          res.status(502).json({ error: 'Ses akışı alınamadı.' });
+          res.status(502).json({ error: 'Failed to fetch audio stream.' });
         }
       }
       return;
@@ -564,7 +564,7 @@ export function createSoundboardRouter(
     const safeFile = path.basename(row.filename);
     const fullPath = path.join(soundsDir, safeFile);
     if (!safeFile || !fs.existsSync(fullPath)) {
-      res.status(404).json({ error: 'Ses dosyası bulunamadı.' });
+      res.status(404).json({ error: 'Audio file not found.' });
       return;
     }
 
@@ -586,7 +586,7 @@ export function createSoundboardRouter(
   router.delete('/:id', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz ses ID.' });
+      res.status(400).json({ error: 'Invalid sound ID.' });
       return;
     }
 
@@ -595,12 +595,12 @@ export function createSoundboardRouter(
       .get(id) as { id: number; filename: string; uploaded_by: number } | undefined;
 
     if (!row) {
-      res.status(404).json({ error: 'Ses bulunamadı.' });
+      res.status(404).json({ error: 'Sound not found.' });
       return;
     }
 
     if (row.uploaded_by !== req.user!.id && !req.user!.isAdmin) {
-      res.status(403).json({ error: 'Bu sesi silme yetkiniz yok.' });
+      res.status(403).json({ error: 'You do not have permission to delete this sound.' });
       return;
     }
 

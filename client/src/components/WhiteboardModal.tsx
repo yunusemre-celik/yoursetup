@@ -226,13 +226,13 @@ export function WhiteboardModal({
         <div className="px-4 py-2.5 bg-[var(--hz-bg-sidebar,#2B2D31)] border-b border-black/30 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <Paintbrush className="w-4 h-4 text-[var(--hz-accent,#5865F2)]" />
-            <h2 className="text-sm font-semibold text-white">Çizim Tahtası</h2>
+            <h2 className="text-sm font-semibold text-white">Whiteboard</h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Color picker */}
             <label
-              title="Renk Seç"
+              title="Pick Color"
               className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--hz-bg-rail,#1E1F22)] border border-white/10 cursor-pointer"
             >
               <input
@@ -276,10 +276,10 @@ export function WhiteboardModal({
                   ? 'bg-[var(--hz-accent,#5865F2)] text-white'
                   : 'bg-[var(--hz-bg-rail,#1E1F22)] text-[#B5BAC1] hover:text-white border border-white/10'
               }`}
-              title="Silgi"
+              title="Eraser"
             >
               <Eraser className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Silgi</span>
+              <span className="hidden sm:inline">Eraser</span>
             </button>
 
             {/* Undo */}
@@ -287,10 +287,10 @@ export function WhiteboardModal({
               type="button"
               onClick={handleUndo}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium bg-[var(--hz-bg-rail,#1E1F22)] text-[#B5BAC1] hover:text-white border border-white/10 transition-colors cursor-pointer"
-              title="Geri Al"
+              title="Undo"
             >
               <Undo2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Geri Al</span>
+              <span className="hidden sm:inline">Undo</span>
             </button>
 
             {/* Clear */}
@@ -298,17 +298,17 @@ export function WhiteboardModal({
               type="button"
               onClick={handleClear}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium bg-[#DA373C]/20 text-[#FA777C] hover:bg-[#DA373C] hover:text-white transition-colors cursor-pointer"
-              title="Tahtayı Temizle"
+              title="Clear Board"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Temizle</span>
+              <span className="hidden sm:inline">Clear</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
               className="text-[#949BA4] hover:text-white p-1.5 rounded cursor-pointer"
-              title="Kapat"
+              title="Close"
             >
               <X className="w-4 h-4" />
             </button>

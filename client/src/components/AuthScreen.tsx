@@ -27,7 +27,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
           : await api.register(username.trim(), password, inviteCode.trim());
       onAuthSuccess(res.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Bir hata oluştu.');
+      setError(err instanceof Error ? err.message : 'An error occurred.');
     } finally {
       setLoading(false);
     }
@@ -43,8 +43,8 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
           <h1 className="text-2xl font-bold text-white tracking-tight">{appName}</h1>
           <p className="text-sm text-[#949BA4] mt-1">
             {mode === 'login'
-              ? 'Tekrar hoş geldin! Hesabına giriş yap.'
-              : 'Davet kodunla hesabını oluştur.'}
+              ? 'Welcome back! Sign in to your account.'
+              : 'Create your account with your invite code.'}
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
                 : 'text-[#949BA4] hover:text-[#DBDEE1]'
             }`}
           >
-            Giriş Yap
+            Sign In
           </button>
           <button
             type="button"
@@ -75,14 +75,14 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
                 : 'text-[#949BA4] hover:text-[#DBDEE1]'
             }`}
           >
-            Kayıt Ol
+            Sign Up
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-              Kullanıcı Adı
+              Username
             </label>
             <div className="relative">
               <UserIcon className="w-4 h-4 text-[#949BA4] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -94,7 +94,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="kullanici_adi"
+                placeholder="username"
                 className="w-full bg-[#1E1F22] text-[#DBDEE1] placeholder-[#6D6F78] rounded-md pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#5865F2]"
               />
             </div>
@@ -102,7 +102,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-              Şifre
+              Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-[#949BA4] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -122,7 +122,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
           {mode === 'register' && (
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-                Davet Kodu
+                Invite Code
               </label>
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-[#949BA4] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -131,7 +131,7 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
                   required
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
-                  placeholder="Sunucu davet kodu"
+                  placeholder="Server invite code"
                   className="w-full bg-[#1E1F22] text-[#DBDEE1] placeholder-[#6D6F78] rounded-md pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#5865F2]"
                 />
               </div>
@@ -150,10 +150,10 @@ export function AuthScreen({ appName = 'YourSetup', onAuthSuccess }: AuthScreenP
             className="w-full bg-[#5865F2] hover:bg-[#4752C4] disabled:opacity-60 text-white font-medium py-2.5 rounded-md transition-colors cursor-pointer"
           >
             {loading
-              ? 'Bekleyin...'
+              ? 'Please wait...'
               : mode === 'login'
-                ? 'Giriş Yap'
-                : 'Hesap Oluştur ve Gir'}
+                ? 'Sign In'
+                : 'Create Account & Sign In'}
           </button>
         </form>
       </div>

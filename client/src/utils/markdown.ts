@@ -60,5 +60,5 @@ export function formatMessageTime(isoUtc: string): string {
   const normalized = isoUtc.includes('T') ? isoUtc : isoUtc.replace(' ', 'T') + 'Z';
   const d = new Date(normalized);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }

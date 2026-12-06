@@ -16,7 +16,7 @@ export function createVoiceRouter(
   router.post('/token', async (req: AuthedRequest, res) => {
     const channelId = Number(req.body?.channelId);
     if (!Number.isInteger(channelId) || channelId <= 0) {
-      res.status(400).json({ error: 'Geçersiz ses kanalı.' });
+      res.status(400).json({ error: 'Invalid voice channel.' });
       return;
     }
 
@@ -25,7 +25,7 @@ export function createVoiceRouter(
       .get(channelId) as { id: number; name: string } | undefined;
 
     if (!channel) {
-      res.status(404).json({ error: 'Ses kanalı bulunamadı.' });
+      res.status(404).json({ error: 'Voice channel not found.' });
       return;
     }
 

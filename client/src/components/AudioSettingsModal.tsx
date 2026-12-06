@@ -22,7 +22,7 @@ export interface AudioSettingsModalProps {
 
 function formatKeyCode(code: string): string {
   if (code === 'Backquote') return '` (É / ~)';
-  if (code === 'Space') return 'Boşluk (Space)';
+  if (code === 'Space') return 'Space';
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   return code;
@@ -87,7 +87,7 @@ export function AudioSettingsModal({
   const startMicTest = useCallback(async () => {
     setTestError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setTestError('Mikrofon testi için güvenli bağlantı (HTTPS) gerekiyor.');
+      setTestError('A secure connection (HTTPS) is required to test your microphone.');
       return;
     }
 
@@ -106,7 +106,7 @@ export function AudioSettingsModal({
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) {
         for (const t of stream.getTracks()) t.stop();
-        setTestError('Tarayıcı ses analizini desteklemiyor.');
+        setTestError('Your browser does not support audio analysis.');
         return;
       }
 
@@ -148,7 +148,7 @@ export function AudioSettingsModal({
       rafRef.current = requestAnimationFrame(tick);
     } catch {
       stopMicTest();
-      setTestError('Mikrofona erişilemedi. Tarayıcı izinlerinizi kontrol edin.');
+      setTestError('Could not access microphone. Please check your browser permissions.');
     }
   }, [loopback, selectedInputId, stopMicTest]);
 
@@ -200,7 +200,7 @@ export function AudioSettingsModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold text-white">Ses Ayarları</h2>
+          <h2 className="text-lg font-semibold text-white">Audio Settings</h2>
           <button
             type="button"
             onClick={onClose}
@@ -215,17 +215,17 @@ export function AudioSettingsModal({
           <div>
             <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-2">
               <Mic className="w-3.5 h-3.5" />
-              Giriş Cihazı (Mikrofon)
+              Input Device (Microphone)
             </label>
             <select
               value={selectedInputId}
               onChange={(e) => onSelectInput(e.target.value)}
               className="w-full bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] rounded-md px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--hz-accent,#5865F2)]"
             >
-              <option value="">Varsayılan Mikrofon</option>
+              <option value="">Default Microphone</option>
               {audioInputs.map((d, idx) => (
                 <option key={d.deviceId || idx} value={d.deviceId}>
-                  {d.label || `Mikrofon ${idx + 1}`}
+                  {d.label || `Microphone ${idx + 1}`}
                 </option>
               ))}
             </select>
@@ -235,17 +235,17 @@ export function AudioSettingsModal({
           <div>
             <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-2">
               <Volume2 className="w-3.5 h-3.5" />
-              Çıkış Cihazı (Kulaklık / Hoparlör)
+              Output Device (Headphones / Speakers)
             </label>
             <select
               value={selectedOutputId}
               onChange={(e) => onSelectOutput(e.target.value)}
               className="w-full bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] rounded-md px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[var(--hz-accent,#5865F2)]"
             >
-              <option value="">Varsayılan Hoparlör</option>
+              <option value="">Default Speaker</option>
               {audioOutputs.map((d, idx) => (
                 <option key={d.deviceId || idx} value={d.deviceId}>
-                  {d.label || `Hoparlör ${idx + 1}`}
+                  {d.label || `Speaker ${idx + 1}`}
                 </option>
               ))}
             </select>
@@ -255,7 +255,7 @@ export function AudioSettingsModal({
           <div className="rounded-lg bg-[var(--hz-bg-panel,#232428)] border border-white/5 p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-[#B5BAC1]">
-                Mikrofon Testi
+                Microphone Test
               </span>
               <div className="flex items-center gap-2">
                 <label className="flex items-center gap-1.5 text-xs text-[#949BA4] cursor-pointer select-none">
@@ -265,7 +265,7 @@ export function AudioSettingsModal({
                     onChange={(e) => setLoopback(e.target.checked)}
                     className="accent-[var(--hz-accent,#5865F2)] cursor-pointer"
                   />
-                  Kendimi Dinle
+                  Hear Myself
                 </label>
                 <button
                   type="button"
@@ -279,12 +279,12 @@ export function AudioSettingsModal({
                   {testingMic ? (
                     <>
                       <MicOff className="w-3.5 h-3.5" />
-                      Testi Durdur
+                      Stop Test
                     </>
                   ) : (
                     <>
                       <Mic className="w-3.5 h-3.5" />
-                      Mikrofonu Test Et
+                      Test Microphone
                     </>
                   )}
                 </button>
@@ -304,7 +304,7 @@ export function AudioSettingsModal({
                 <div
                   className="absolute top-0 bottom-0 w-0.5 bg-white/80"
                   style={{ left: `${voiceThreshold}%` }}
-                  title={`Eşik: ${voiceThreshold}%`}
+                  title={`Threshold: ${voiceThreshold}%`}
                 />
               )}
             </div>
@@ -314,9 +314,9 @@ export function AudioSettingsModal({
             {onSetVoiceThreshold && (
               <div className="pt-1">
                 <div className="flex items-center justify-between text-xs text-[#949BA4] mb-1">
-                  <span>Ses Algılama Eşiği</span>
+                  <span>Voice Activity Threshold</span>
                   <span className="font-mono text-[#DBDEE1]">
-                    {voiceThreshold === 0 ? 'Otomatik' : `${voiceThreshold}%`}
+                    {voiceThreshold === 0 ? 'Auto' : `${voiceThreshold}%`}
                   </span>
                 </div>
                 <input
@@ -338,7 +338,7 @@ export function AudioSettingsModal({
                 <div className="flex items-center gap-2">
                   <Keyboard className="w-4 h-4 text-[#B5BAC1]" />
                   <span className="text-xs font-semibold uppercase tracking-wide text-[#B5BAC1]">
-                    Bas-Konuş (Push-to-Talk)
+                    Push-to-Talk
                   </span>
                 </div>
                 <button
@@ -360,7 +360,7 @@ export function AudioSettingsModal({
 
               {pttEnabled && onSetPttKey && (
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-xs text-[#949BA4]">Bas-Konuş Tuşu</span>
+                  <span className="text-xs text-[#949BA4]">Push-to-Talk Key</span>
                   <button
                     type="button"
                     onClick={() => setBindingKey(true)}
@@ -370,14 +370,14 @@ export function AudioSettingsModal({
                         : 'bg-[var(--hz-bg-rail,#1E1F22)] border-white/10 text-[#DBDEE1] hover:text-white'
                     }`}
                   >
-                    {bindingKey ? 'Bir tuşa basın...' : `${formatKeyCode(pttKey)} · Tuş Ata`}
+                    {bindingKey ? 'Press any key...' : `${formatKeyCode(pttKey)} · Bind Key`}
                   </button>
                 </div>
               )}
 
               <div className="text-[11px] text-[#949BA4] pt-1 border-t border-white/5">
-                Kısayollar: <kbd className="px-1.5 py-0.5 rounded bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] font-mono">Ctrl+M</kbd> Mikrofon ·{' '}
-                <kbd className="px-1.5 py-0.5 rounded bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] font-mono">Ctrl+D</kbd> Sağırlaştır
+                Shortcuts: <kbd className="px-1.5 py-0.5 rounded bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] font-mono">Ctrl+M</kbd> Mute ·{' '}
+                <kbd className="px-1.5 py-0.5 rounded bg-[var(--hz-bg-rail,#1E1F22)] text-[#DBDEE1] font-mono">Ctrl+D</kbd> Deafen
               </div>
             </div>
           )}
@@ -388,7 +388,7 @@ export function AudioSettingsModal({
               <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-2">
                 <span className="flex items-center gap-2">
                   <Music className="w-3.5 h-3.5" />
-                  Soundboard Ses Seviyesi
+                  Soundboard Volume
                 </span>
                 <span className="font-mono text-white">{soundboardVolume}%</span>
               </div>
@@ -410,7 +410,7 @@ export function AudioSettingsModal({
             onClick={onClose}
             className="bg-[var(--hz-accent,#5865F2)] hover:bg-[var(--hz-accent-hover,#4752C4)] text-white text-sm font-medium px-4 py-2 rounded-md cursor-pointer"
           >
-            Tamam
+            Done
           </button>
         </div>
       </div>

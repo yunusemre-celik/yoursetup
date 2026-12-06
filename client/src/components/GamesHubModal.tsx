@@ -45,7 +45,7 @@ export function GamesHubModal({
           <div className="flex items-center gap-2.5">
             <Gamepad2 className="w-5 h-5 text-[#FFE600]" />
             <h2 className="font-pixel font-bold text-[#F7E9B8] text-lg tracking-wider">
-              KIRAATHANE OYUN MASALARI
+              CAFE GAME TABLES
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -58,7 +58,7 @@ export function GamesHubModal({
               className="flex items-center gap-1.5 px-2.5 py-1 bg-[#2E6F4E] hover:bg-[#38865E] text-[#F7E9B8] border-2 border-[#111] font-pixel text-xs font-bold cursor-pointer"
             >
               <Coffee className="w-3.5 h-3.5 text-[#FFE600]" />
-              <span>Bakiye: {userBalance} ₺</span>
+              <span>Balance: {userBalance} ₺</span>
             </button>
             <button
               type="button"
@@ -85,7 +85,7 @@ export function GamesHubModal({
               <div>
                 <div className="font-pixel text-xl font-bold text-[#FFE600]">UNO</div>
                 <p className="font-pixel text-xs text-[#F7E9B8]/85 mt-1">
-                  108 kartlık pixel-art deste · 2–6 oyuncu · Bot desteği · Çay & Tost adisyonu
+                  108-card pixel-art deck · 2–6 players · Bot support · Tea &amp; Toast tab
                 </p>
               </div>
               <div className="shrink-0 rotate-6 group-hover:rotate-12 transition-transform">
@@ -96,14 +96,14 @@ export function GamesHubModal({
             <div className="flex items-center justify-between border-t-2 border-[#111] pt-2.5">
               <span className="font-pixel text-xs text-[#F7E9B8] flex items-center gap-1">
                 <Users className="w-3.5 h-3.5" />
-                {unoPlayers} oyuncu
+                {unoPlayers} {unoPlayers === 1 ? 'player' : 'players'}
               </span>
               <span
                 className={`font-pixel text-xs font-bold px-2 py-0.5 border border-[#111] ${
                   unoActive ? 'bg-[#E51919] text-white' : 'bg-[#23A55A] text-white'
                 }`}
               >
-                {unoActive ? 'Oynanıyor' : 'Masaya Gir'}
+                {unoActive ? 'In Progress' : 'Join Table'}
               </span>
             </div>
           </button>
@@ -121,7 +121,7 @@ export function GamesHubModal({
               <div>
                 <div className="font-pixel text-xl font-bold text-[#FFE600]">OKEY 101</div>
                 <p className="font-pixel text-xs text-[#F7E9B8]/85 mt-1">
-                  106 taş · 101 barajı · Tek başınayken otomatik Kahveci Botlarla 4 kişilik masa!
+                  106 tiles · 101 threshold · Auto-fills 4-player table with Cafe Bots when playing solo!
                 </p>
               </div>
               <div className="shrink-0 flex -space-x-2 rotate-3 group-hover:rotate-6 transition-transform">
@@ -140,14 +140,14 @@ export function GamesHubModal({
             <div className="flex items-center justify-between border-t-2 border-[#111] pt-2.5">
               <span className="font-pixel text-xs text-[#F7E9B8] flex items-center gap-1">
                 <Users className="w-3.5 h-3.5" />
-                {okeyPlayers}/4 koltuk
+                {okeyPlayers}/4 seats
               </span>
               <span
                 className={`font-pixel text-xs font-bold px-2 py-0.5 border border-[#111] ${
                   okeyActive ? 'bg-[#E51919] text-white' : 'bg-[#23A55A] text-white'
                 }`}
               >
-                {okeyActive ? 'Oynanıyor' : 'Masaya Gir'}
+                {okeyActive ? 'In Progress' : 'Join Table'}
               </span>
             </div>
           </button>

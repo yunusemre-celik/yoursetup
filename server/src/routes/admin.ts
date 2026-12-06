@@ -15,7 +15,7 @@ export function createAdminRouter(
   router.use(requireAuth);
   router.use((req: AuthedRequest, res, next) => {
     if (!req.user?.isAdmin) {
-      res.status(403).json({ error: 'Admin yetkisi gerekli.' });
+      res.status(403).json({ error: 'Admin privileges required.' });
       return;
     }
     next();
@@ -37,19 +37,19 @@ export function createAdminRouter(
   router.post('/users/:id/reset-password', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kullanıcı ID.' });
+      res.status(400).json({ error: 'Invalid user ID.' });
       return;
     }
 
     const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
     if (newPassword.length < 4 || newPassword.length > 100) {
-      res.status(400).json({ error: 'Yeni şifre en az 4 karakter olmalıdır.' });
+      res.status(400).json({ error: 'New password must be at least 4 characters.' });
       return;
     }
 
     const existing = db.prepare('SELECT id FROM users WHERE id = ?').get(id);
     if (!existing) {
-      res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+      res.status(404).json({ error: 'User not found.' });
       return;
     }
 
@@ -61,18 +61,18 @@ export function createAdminRouter(
   router.delete('/users/:id', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kullanıcı ID.' });
+      res.status(400).json({ error: 'Invalid user ID.' });
       return;
     }
 
     if (id === req.user!.id) {
-      res.status(400).json({ error: 'Kendinizi silemezsiniz.' });
+      res.status(400).json({ error: 'You cannot delete yourself.' });
       return;
     }
 
     const existing = db.prepare('SELECT id FROM users WHERE id = ?').get(id);
     if (!existing) {
-      res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+      res.status(404).json({ error: 'User not found.' });
       return;
     }
 

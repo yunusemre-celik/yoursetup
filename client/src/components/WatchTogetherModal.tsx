@@ -278,7 +278,7 @@ export function WatchTogetherModal({
           <div className="flex items-center gap-2 min-w-0">
             <Tv className="w-5 h-5 text-[#F23F43] shrink-0" />
             <h2 className="font-bold text-white text-base truncate">
-              Birlikte İzle (YouTube)
+              Watch Together (YouTube)
             </h2>
             {currentItem && (
               <span className="hidden sm:inline text-xs text-[#949BA4] truncate max-w-xs">
@@ -308,10 +308,10 @@ export function WatchTogetherModal({
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-[var(--hz-bg-rail)]/95">
                   <Tv className="w-10 h-10 text-[#949BA4] mb-2" />
                   <p className="text-sm font-medium text-white">
-                    Sırada video yok
+                    No videos in queue
                   </p>
                   <p className="text-xs text-[#949BA4] mt-1">
-                    Sağdan bir YouTube linki ekleyerek birlikte izlemeye başlayın.
+                    Add a YouTube link on the right to start watching together.
                   </p>
                 </div>
               )}
@@ -319,8 +319,8 @@ export function WatchTogetherModal({
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-[11px] text-[#949BA4] italic">
-                Reklamsız deneyim için uBlock/Brave kullanabilir veya tarayıcı sekmesini
-                Ekran Paylaş ile paylaşabilirsin.
+                For an ad-free experience, use uBlock/Brave or share a browser tab via
+                Screen Share.
               </p>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -330,7 +330,7 @@ export function WatchTogetherModal({
                   className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-[var(--hz-bg-sidebar)] hover:bg-[var(--hz-bg-hover)] disabled:opacity-40 text-xs font-medium text-white cursor-pointer"
                 >
                   <SkipForward className="w-3.5 h-3.5" />
-                  <span>Sonraki</span>
+                  <span>Next</span>
                 </button>
                 <button
                   type="button"
@@ -338,7 +338,7 @@ export function WatchTogetherModal({
                   onClick={() => socket?.emit('watch:clear')}
                   className="px-3 py-1.5 rounded-md bg-[#DA373C]/20 hover:bg-[#DA373C] disabled:opacity-40 text-xs font-medium text-[#FA777C] hover:text-white transition-colors cursor-pointer"
                 >
-                  Temizle
+                  Clear
                 </button>
               </div>
             </div>
@@ -348,13 +348,13 @@ export function WatchTogetherModal({
           <div className="flex flex-col gap-3 bg-[var(--hz-bg-sidebar)] rounded-lg p-3 border border-white/5 max-h-[460px]">
             <form onSubmit={handleAddSubmit} className="space-y-2 shrink-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#949BA4]">
-                Sıraya Video Ekle
+                Add Video to Queue
               </div>
               <input
                 type="text"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="YouTube linki (watch?v=, youtu.be...)"
+                placeholder="YouTube URL (watch?v=, youtu.be...)"
                 className="w-full bg-[var(--hz-bg-rail)] text-xs text-white rounded-md px-2.5 py-2 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
               />
               <div className="flex gap-1.5">
@@ -363,7 +363,7 @@ export function WatchTogetherModal({
                   maxLength={80}
                   value={titleInput}
                   onChange={(e) => setTitleInput(e.target.value)}
-                  placeholder="Başlık (isteğe bağlı)"
+                  placeholder="Title (optional)"
                   className="flex-1 min-w-0 bg-[var(--hz-bg-rail)] text-xs text-white rounded-md px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
                 />
                 <button
@@ -372,18 +372,18 @@ export function WatchTogetherModal({
                   className="px-3 py-1.5 rounded-md bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] disabled:opacity-40 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Ekle</span>
+                  <span>Add</span>
                 </button>
               </div>
             </form>
 
             <div className="border-t border-white/5 pt-2 flex-1 overflow-y-auto space-y-1.5">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4]">
-                Sıra ({state.queue.length})
+                Queue ({state.queue.length})
               </div>
               {state.queue.length === 0 ? (
                 <div className="text-xs text-[#949BA4] py-6 text-center">
-                  Sıra boş.
+                  Queue is empty.
                 </div>
               ) : (
                 state.queue.map((item) => {
@@ -412,13 +412,13 @@ export function WatchTogetherModal({
                             {item.title || item.videoId}
                           </div>
                           <div className="text-[10px] text-[#949BA4] truncate">
-                            Ekleyen: {item.addedBy}
+                            Added by: {item.addedBy}
                           </div>
                         </div>
                       </button>
                       <button
                         type="button"
-                        title="Sıradan kaldır"
+                        title="Remove from queue"
                         onClick={() => socket?.emit('watch:remove', { itemId: item.id })}
                         className="text-[#949BA4] hover:text-[#FA777C] p-1 shrink-0 cursor-pointer"
                       >

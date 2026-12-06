@@ -277,7 +277,7 @@ export function App() {
           sounds.notify();
           if (document.hidden) {
             maybeShowDesktopNotification(
-              `${msg.displayName || msg.username} senden bahsetti`,
+              `${msg.displayName || msg.username} mentioned you`,
               msg.content.slice(0, 120)
             );
           }
@@ -375,7 +375,7 @@ export function App() {
           sounds.notify();
           if (document.hidden) {
             maybeShowDesktopNotification(
-              `${msg.senderDisplayName || msg.senderUsername} (Özel Mesaj)`,
+              `${msg.senderDisplayName || msg.senderUsername} (Direct Message)`,
               msg.content.slice(0, 120)
             );
           }
@@ -663,7 +663,7 @@ export function App() {
   if (!authChecked) {
     return (
       <div className="h-full flex items-center justify-center bg-[var(--hz-bg-rail)] text-[#949BA4] text-sm">
-        Yükleniyor...
+        Loading...
       </div>
     );
   }

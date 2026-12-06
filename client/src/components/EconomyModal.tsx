@@ -43,7 +43,7 @@ export function EconomyModal({ open, onClose, currentUserId }: EconomyModalProps
           <div className="flex items-center gap-2.5">
             <Coffee className="w-5 h-5 text-[#FFE600]" />
             <h2 className="font-pixel font-bold text-[#F7E9B8] text-lg tracking-wide">
-              KIRAATHANE VERESİYE DEFTERİ
+              CAFE TAB LEDGER
             </h2>
           </div>
           <button
@@ -58,7 +58,7 @@ export function EconomyModal({ open, onClose, currentUserId }: EconomyModalProps
         <div className="p-5 overflow-y-auto space-y-5 bg-[#2B3A32]">
           {loading ? (
             <div className="text-center py-8 text-sm text-[#F7E9B8]/70 font-pixel">
-              Defter açılıyor...
+              Opening ledger...
             </div>
           ) : (
             <>
@@ -66,7 +66,7 @@ export function EconomyModal({ open, onClose, currentUserId }: EconomyModalProps
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-pixel uppercase tracking-wider text-[#FFE600]">
                   <Trophy className="w-4 h-4" />
-                  <span>Bakiye Sıralaması</span>
+                  <span>Balance Leaderboard</span>
                 </div>
                 <div className="space-y-1.5">
                   {entries.map((entry, idx) => {
@@ -94,12 +94,12 @@ export function EconomyModal({ open, onClose, currentUserId }: EconomyModalProps
                               {entry.displayName}
                               {isMe && (
                                 <span className="ml-1.5 text-[10px] text-[#FFE600] font-pixel">
-                                  (SEN)
+                                  (YOU)
                                 </span>
                               )}
                             </div>
                             <div className="text-[11px] text-[#B5C9BE]">
-                              {entry.wins} galibiyet · {entry.tabsPaid} hesap ödedi
+                              {entry.wins} wins · {entry.tabsPaid} tabs paid
                             </div>
                           </div>
                         </div>
@@ -123,11 +123,11 @@ export function EconomyModal({ open, onClose, currentUserId }: EconomyModalProps
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-pixel uppercase tracking-wider text-[#F7E9B8]">
                   <Receipt className="w-4 h-4" />
-                  <span>Son Adisyon & Ödül Hareketleri</span>
+                  <span>Recent Tabs &amp; Rewards</span>
                 </div>
                 {transactions.length === 0 ? (
                   <div className="text-xs text-[#B5C9BE] bg-[#222D27] border-2 border-[#111] p-3">
-                    Henüz oyun hesabı kesilmedi. İlk UNO masasını kurup çayları söyleyin!
+                    No game tabs settled yet. Set up the first UNO table and order some tea!
                   </div>
                 ) : (
                   <div className="space-y-1">

@@ -65,9 +65,9 @@ function getOwnStatusColor(status: User['status']): string {
 
 function getOwnStatusText(user: User): string {
   if (user.customStatus) return user.customStatus;
-  if (user.status === 'idle') return 'Boşta';
-  if (user.status === 'dnd') return 'Rahatsız Etmeyin';
-  return user.isAdmin ? 'Admin' : 'Çevrimiçi';
+  if (user.status === 'idle') return 'Idle';
+  if (user.status === 'dnd') return 'Do Not Disturb';
+  return user.isAdmin ? 'Admin' : 'Online';
 }
 
 export function ChannelSidebar({
@@ -158,7 +158,7 @@ export function ChannelSidebar({
           {currentUser.isAdmin && (
             <button
               type="button"
-              title="Yönetici Paneli"
+              title="Admin Panel"
               onClick={onOpenAdminModal}
               className="text-[#FAA61A] hover:text-white hover:bg-[var(--hz-bg-hover)] p-1.5 rounded transition-colors cursor-pointer"
             >
@@ -183,12 +183,12 @@ export function ChannelSidebar({
         <div>
           <div className="flex items-center justify-between px-2 mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4]">
-              Metin Kanalları
+              Text Channels
             </span>
             {currentUser.isAdmin && (
               <button
                 type="button"
-                title="Metin kanalı ekle"
+                title="Add text channel"
                 onClick={() => setCreatingType('text')}
                 className="text-[#949BA4] hover:text-white cursor-pointer"
               >
@@ -264,7 +264,7 @@ export function ChannelSidebar({
                     {currentUser.isAdmin && (
                       <button
                         type="button"
-                        title="Kanalı yeniden adlandır"
+                        title="Rename channel"
                         onClick={(e) => {
                           e.stopPropagation();
                           setRenamingId(ch.id);
@@ -278,7 +278,7 @@ export function ChannelSidebar({
                     {currentUser.isAdmin && textChannels.length > 1 && (
                       <button
                         type="button"
-                        title="Kanalı sil"
+                        title="Delete channel"
                         onClick={(e) => {
                           e.stopPropagation();
                           void onDeleteChannel(ch.id);
@@ -299,12 +299,12 @@ export function ChannelSidebar({
         <div>
           <div className="flex items-center justify-between px-2 mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4]">
-              Ses Kanalları
+              Voice Channels
             </span>
             {currentUser.isAdmin && (
               <button
                 type="button"
-                title="Ses kanalı ekle"
+                title="Add voice channel"
                 onClick={() => setCreatingType('voice')}
                 className="text-[#949BA4] hover:text-white cursor-pointer"
               >
@@ -377,7 +377,7 @@ export function ChannelSidebar({
                         {currentUser.isAdmin && (
                           <button
                             type="button"
-                            title="Kanalı yeniden adlandır"
+                            title="Rename channel"
                             onClick={(e) => {
                               e.stopPropagation();
                               setRenamingId(ch.id);
@@ -391,7 +391,7 @@ export function ChannelSidebar({
                         {currentUser.isAdmin && voiceChannels.length > 1 && (
                           <button
                             type="button"
-                            title="Kanalı sil"
+                            title="Delete channel"
                             onClick={(e) => {
                               e.stopPropagation();
                               void onDeleteChannel(ch.id);
@@ -423,7 +423,7 @@ export function ChannelSidebar({
                                   setVolumePopoverUserId(showPopover ? null : m.userId);
                                 }
                               }}
-                              title={isMe ? memberLabel : 'Ses seviyesini ayarlamak için tıkla'}
+                              title={isMe ? memberLabel : 'Click to adjust volume'}
                               className={`flex items-center justify-between rounded px-2 py-1 text-sm ${
                                 !isMe ? 'cursor-pointer hover:bg-[var(--hz-bg-hover)]' : ''
                               }`}
@@ -456,7 +456,7 @@ export function ChannelSidebar({
                             {showPopover && (
                               <div className="mt-1 mb-1 bg-[var(--hz-bg-rail)] border border-white/10 rounded-md p-2.5 shadow-lg">
                                 <div className="flex items-center justify-between text-xs text-[#B5BAC1] mb-1.5">
-                                  <span>Kullanıcı Sesi</span>
+                                  <span>User Volume</span>
                                   <span className="font-mono text-white">{vol}%</span>
                                 </div>
                                 <input
@@ -486,7 +486,7 @@ export function ChannelSidebar({
         <div>
           <div className="px-2 mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4]">
-              Aktiviteler
+              Activities
             </span>
           </div>
           <div className="space-y-0.5">
@@ -500,7 +500,7 @@ export function ChannelSidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Gamepad2 className="w-4 h-4 shrink-0 text-[var(--hz-accent)]" />
-                <span className="truncate">Oyunlar (UNO · 101)</span>
+                <span className="truncate">Games (UNO · 101)</span>
               </span>
               {(unoActive || unoPlayerCount > 0) && (
                 <span className="flex items-center gap-1 text-[10px] font-bold bg-[#23A55A]/20 text-[#57F287] px-1.5 py-0.5 rounded-full shrink-0">
@@ -520,11 +520,11 @@ export function ChannelSidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Tv className="w-4 h-4 shrink-0 text-[#F23F43]" />
-                <span className="truncate">Birlikte İzle</span>
+                <span className="truncate">Watch Together</span>
               </span>
               {watchPlaying && (
                 <span className="text-[10px] font-bold bg-[#F23F43]/20 text-[#FA777C] px-1.5 py-0.5 rounded-full shrink-0">
-                  Oynuyor
+                  Playing
                 </span>
               )}
             </button>
@@ -539,7 +539,7 @@ export function ChannelSidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Palette className="w-4 h-4 shrink-0 text-[#FAA61A]" />
-                <span className="truncate">Çizim Tahtası</span>
+                <span className="truncate">Whiteboard</span>
               </span>
             </button>
 
@@ -553,7 +553,7 @@ export function ChannelSidebar({
             >
               <span className="flex items-center gap-2 min-w-0">
                 <Coffee className="w-4 h-4 shrink-0 text-[#E5A93C]" />
-                <span className="truncate">Veresiye Defteri</span>
+                <span className="truncate">Tab Ledger</span>
               </span>
               <span
                 className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 font-mono ${
@@ -575,7 +575,7 @@ export function ChannelSidebar({
             className="bg-[var(--hz-bg-rail)] rounded-lg p-2.5 border border-white/10 space-y-2"
           >
             <div className="flex items-center justify-between text-xs text-[#B5BAC1]">
-              <span>Yeni {creatingType === 'text' ? 'Metin' : 'Ses'} Kanalı</span>
+              <span>New {creatingType === 'text' ? 'Text' : 'Voice'} Channel</span>
               <button
                 type="button"
                 onClick={() => setCreatingType(null)}
@@ -590,14 +590,14 @@ export function ChannelSidebar({
               maxLength={32}
               value={newChannelName}
               onChange={(e) => setNewChannelName(e.target.value)}
-              placeholder={creatingType === 'text' ? 'ör. cs2' : 'ör. Oyun Odası'}
+              placeholder={creatingType === 'text' ? 'e.g. cs2' : 'e.g. Game Room'}
               className="w-full bg-[var(--hz-bg-sidebar)] text-sm text-white rounded px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
             />
             <button
               type="submit"
               className="w-full bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] text-white text-xs font-medium py-1.5 rounded cursor-pointer"
             >
-              Oluştur
+              Create
             </button>
           </form>
         )}
@@ -609,7 +609,7 @@ export function ChannelSidebar({
           <span className="leading-snug">{voice.error}</span>
           <button
             type="button"
-            title="Kapat"
+            title="Dismiss"
             onClick={voice.clearError}
             className="text-[#FA777C]/80 hover:text-white shrink-0 p-0.5 cursor-pointer"
           >
@@ -633,10 +633,10 @@ export function ChannelSidebar({
                 }`}
               >
                 {voice.connectionState === ConnectionState.Connected
-                  ? 'Ses Bağlandı'
+                  ? 'Voice Connected'
                   : voice.connectionState === ConnectionState.Reconnecting
-                    ? 'Yeniden bağlanıyor...'
-                    : 'Bağlanıyor...'}
+                    ? 'Reconnecting...'
+                    : 'Connecting...'}
               </span>
               {voice.connectionState === ConnectionState.Connected &&
                 voice.pingMs !== null && (
@@ -647,11 +647,11 @@ export function ChannelSidebar({
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-xs text-[#949BA4] truncate">
-                {connectedVoiceChannel?.name ?? 'Ses Kanalı'}
+                {connectedVoiceChannel?.name ?? 'Voice Channel'}
               </span>
               {voice.pttEnabled && (
                 <span
-                  title={`Bas-Konuş aktif (${voice.pttKey})`}
+                  title={`Push-to-Talk active (${voice.pttKey})`}
                   className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${
                     voice.pttActive
                       ? 'bg-[#23A55A] text-white'
@@ -671,8 +671,8 @@ export function ChannelSidebar({
                   type="button"
                   title={
                     voice.isScreenSharing
-                      ? 'Ekran Paylaşımını Durdur'
-                      : 'Ekran Paylaş'
+                      ? 'Stop Screen Share'
+                      : 'Share Screen'
                   }
                   onClick={() => void voice.toggleScreenShare()}
                   className={`p-2 rounded-md transition-colors cursor-pointer ${
@@ -699,7 +699,7 @@ export function ChannelSidebar({
             )}
             <button
               type="button"
-              title="Bağlantıyı Kes"
+              title="Disconnect"
               onClick={() => void voice.leaveVoice()}
               className="p-2 rounded-md text-[#B5BAC1] hover:text-white hover:bg-[#DA373C] transition-colors cursor-pointer"
             >
@@ -714,7 +714,7 @@ export function ChannelSidebar({
         <button
           type="button"
           onClick={onOpenProfileModal}
-          title="Profil ve Tema Ayarları"
+          title="Profile & Theme Settings"
           className="flex items-center gap-2 min-w-0 flex-1 text-left rounded-md px-1 py-1 hover:bg-[var(--hz-bg-hover)] transition-colors cursor-pointer"
         >
           <div className="relative shrink-0">
@@ -749,7 +749,7 @@ export function ChannelSidebar({
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
-            title={voice.muted ? 'Mikrofonu Aç (Ctrl+M)' : 'Mikrofonu Kapat (Ctrl+M)'}
+            title={voice.muted ? 'Unmute (Ctrl+M)' : 'Mute (Ctrl+M)'}
             onClick={() => void voice.toggleMute()}
             className={`p-1.5 rounded hover:bg-[var(--hz-bg-hover)] transition-colors cursor-pointer ${
               voice.muted ? 'text-[#FA777C]' : 'text-[#B5BAC1] hover:text-white'
@@ -759,7 +759,7 @@ export function ChannelSidebar({
           </button>
           <button
             type="button"
-            title={voice.deafened ? 'Sesi Aç (Ctrl+D)' : 'Sağırlaştır (Ctrl+D)'}
+            title={voice.deafened ? 'Undeafen (Ctrl+D)' : 'Deafen (Ctrl+D)'}
             onClick={() => void voice.toggleDeafen()}
             className={`p-1.5 rounded hover:bg-[var(--hz-bg-hover)] transition-colors cursor-pointer ${
               voice.deafened ? 'text-[#FA777C]' : 'text-[#B5BAC1] hover:text-white'
@@ -773,7 +773,7 @@ export function ChannelSidebar({
           </button>
           <button
             type="button"
-            title="Ses Ayarları"
+            title="Audio Settings"
             onClick={onOpenSettings}
             className="p-1.5 rounded text-[#B5BAC1] hover:text-white hover:bg-[var(--hz-bg-hover)] transition-colors cursor-pointer"
           >
@@ -781,7 +781,7 @@ export function ChannelSidebar({
           </button>
           <button
             type="button"
-            title="Çıkış Yap"
+            title="Log Out"
             onClick={onLogout}
             className="p-1.5 rounded text-[#B5BAC1] hover:text-[#FA777C] hover:bg-[var(--hz-bg-hover)] transition-colors cursor-pointer"
           >

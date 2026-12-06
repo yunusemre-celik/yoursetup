@@ -206,7 +206,7 @@ export function SoundboardPanel({
       const results = await onSearchMyInstants(q);
       setSearchResults(results);
     } catch (err) {
-      setSearchError(err instanceof Error ? err.message : 'Arama yapılamadı.');
+      setSearchError(err instanceof Error ? err.message : 'Search failed.');
       setSearchResults([]);
     } finally {
       setSearching(false);
@@ -220,7 +220,7 @@ export function SoundboardPanel({
       await onAddMyInstantsLink(item.audioUrl, item.name);
       setAddedUrls((prev) => new Set(prev).add(item.audioUrl));
     } catch (err) {
-      setSearchError(err instanceof Error ? err.message : 'Ses eklenemedi.');
+      setSearchError(err instanceof Error ? err.message : 'Failed to add sound.');
     } finally {
       setAddingUrl(null);
     }
@@ -234,7 +234,7 @@ export function SoundboardPanel({
     const trimmedUrl = linkUrl.trim();
     const trimmedName = linkName.trim();
     if (!trimmedUrl) {
-      setLinkError('Lütfen bir myinstants.com bağlantısı yapıştırın.');
+      setLinkError('Please paste a myinstants.com link.');
       return;
     }
 
@@ -243,9 +243,9 @@ export function SoundboardPanel({
       await onAddMyInstantsLink(trimmedUrl, trimmedName || undefined);
       setLinkUrl('');
       setLinkName('');
-      setLinkSuccess('Ses sunucuya eklendi!');
+      setLinkSuccess('Sound added to the server!');
     } catch (err) {
-      setLinkError(err instanceof Error ? err.message : 'Bağlantı eklenemedi.');
+      setLinkError(err instanceof Error ? err.message : 'Failed to add link.');
     } finally {
       setAddingLink(false);
     }
@@ -261,7 +261,7 @@ export function SoundboardPanel({
     }
     if (file.size > MAX_SOUND_BYTES) {
       setSelectedFile(null);
-      setUploadError('Dosya boyutu en fazla 250 KB olabilir.');
+      setUploadError('File size must be at most 250 KB.');
       return;
     }
     setSelectedFile(file);
@@ -278,15 +278,15 @@ export function SoundboardPanel({
 
     const trimmedName = soundName.trim();
     if (!trimmedName) {
-      setUploadError('Lütfen ses için bir ad girin.');
+      setUploadError('Please enter a name for the sound.');
       return;
     }
     if (!selectedFile) {
-      setUploadError('Lütfen bir ses dosyası seçin.');
+      setUploadError('Please select an audio file.');
       return;
     }
     if (selectedFile.size > MAX_SOUND_BYTES) {
-      setUploadError('Dosya boyutu en fazla 250 KB olabilir.');
+      setUploadError('File size must be at most 250 KB.');
       return;
     }
 
@@ -299,7 +299,7 @@ export function SoundboardPanel({
           const commaIdx = result.indexOf(',');
           resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
         };
-        reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+        reader.onerror = () => reject(new Error('Failed to read file.'));
         reader.readAsDataURL(selectedFile);
       });
 
@@ -307,9 +307,9 @@ export function SoundboardPanel({
       setSoundName('');
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
-      setUploadSuccess('Ses dosyası yüklendi!');
+      setUploadSuccess('Sound file uploaded!');
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Ses yüklenemedi.');
+      setUploadError(err instanceof Error ? err.message : 'Failed to upload sound.');
     } finally {
       setUploading(false);
     }
@@ -329,7 +329,7 @@ export function SoundboardPanel({
         });
       }
     } catch (err) {
-      setSoundsError(err instanceof Error ? err.message : 'Ses silinemedi.');
+      setSoundsError(err instanceof Error ? err.message : 'Failed to delete sound.');
     } finally {
       setDeletingId(null);
     }
@@ -356,7 +356,7 @@ export function SoundboardPanel({
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
-            title={isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+            title={isFav ? 'Remove from favorites' : 'Add to favorites'}
             onClick={(e) => {
               e.stopPropagation();
               toggleFavorite(s.id);
@@ -372,7 +372,7 @@ export function SoundboardPanel({
           {canDelete && (
             <button
               type="button"
-              title="Sesi sil"
+              title="Delete sound"
               disabled={deletingId === s.id}
               onClick={(e) => {
                 e.stopPropagation();
@@ -403,7 +403,7 @@ export function SoundboardPanel({
             <Music className="w-4 h-4 text-[var(--hz-accent,#5865F2)] shrink-0" />
             <h2 className="text-sm font-semibold text-white">Soundboard</h2>
             {channelId === null && (
-              <span className="text-[11px] text-[#949BA4] truncate">(Ses kanalına bağlı değil)</span>
+              <span className="text-[11px] text-[#949BA4] truncate">(Not connected to a voice channel)</span>
             )}
           </div>
           <button
@@ -419,9 +419,9 @@ export function SoundboardPanel({
         <div className="px-3 pt-2 bg-[var(--hz-bg-sidebar,#2B2D31)] border-b border-black/25 flex items-center gap-1 shrink-0">
           {(
             [
-              { id: 'sounds', label: 'Sesler' },
-              { id: 'search', label: 'MyInstants Ara' },
-              { id: 'add', label: 'Link / Dosya' },
+              { id: 'sounds', label: 'Sounds' },
+              { id: 'search', label: 'Search MyInstants' },
+              { id: 'add', label: 'Link / File' },
             ] as const
           ).map((tab) => {
             const active = activeTab === tab.id;
@@ -474,7 +474,7 @@ export function SoundboardPanel({
                 <div>
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FEE75C] mb-2">
                     <Star className="w-3.5 h-3.5 fill-current" />
-                    Favorilerim ({favoriteSounds.length})
+                    My Favorites ({favoriteSounds.length})
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {favoriteSounds.map((s) => renderSoundCard(s, 'fav'))}
@@ -486,7 +486,7 @@ export function SoundboardPanel({
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4]">
-                    Tüm Sesler ({sortedSounds.length}/40)
+                    All Sounds ({sortedSounds.length}/40)
                   </span>
                   <button
                     type="button"
@@ -494,13 +494,13 @@ export function SoundboardPanel({
                     className="flex items-center gap-1 text-xs font-medium text-[var(--hz-accent,#5865F2)] hover:underline cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Ses Ekle
+                    Add Sound
                   </button>
                 </div>
 
                 {sortedSounds.length === 0 ? (
                   <div className="text-xs text-[#949BA4] bg-[var(--hz-bg-rail,#1E1F22)]/60 rounded-lg p-4 text-center">
-                    Henüz ses eklenmemiş. &quot;MyInstants Ara&quot; veya &quot;Link / Dosya&quot; sekmesinden ekleyebilirsiniz.
+                    No sounds added yet. You can add sounds from the &quot;Search MyInstants&quot; or &quot;Link / File&quot; tab.
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
@@ -521,7 +521,7 @@ export function SoundboardPanel({
                     maxLength={60}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="MyInstants'ta ses ara (ör. vine boom, bruhh)"
+                    placeholder="Search sounds on MyInstants (e.g. vine boom, bruhh)"
                     className="w-full bg-[var(--hz-bg-rail,#1E1F22)] text-xs text-white rounded-md pl-8 pr-3 py-2 outline-none focus:ring-1 focus:ring-[var(--hz-accent,#5865F2)]"
                   />
                 </div>
@@ -530,7 +530,7 @@ export function SoundboardPanel({
                   disabled={searching || !searchQuery.trim()}
                   className="bg-[var(--hz-accent,#5865F2)] hover:bg-[var(--hz-accent-hover,#4752C4)] disabled:opacity-50 text-white text-xs font-medium px-3.5 py-2 rounded-md cursor-pointer shrink-0"
                 >
-                  {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Ara'}
+                  {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
                 </button>
               </form>
 
@@ -541,7 +541,7 @@ export function SoundboardPanel({
               {searching ? (
                 <div className="py-8 flex items-center justify-center gap-2 text-xs text-[#949BA4]">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Aranıyor...
+                  Searching...
                 </div>
               ) : searchResults.length > 0 ? (
                 <div className="space-y-1.5">
@@ -572,17 +572,17 @@ export function SoundboardPanel({
                                 ? 'bg-[#DA373C]/20 text-[#FA777C] hover:bg-[#DA373C]/30'
                                 : 'bg-[var(--hz-bg-hover,#35373C)] text-[#DBDEE1] hover:text-white'
                             }`}
-                            title="Sadece sen duyarsın"
+                            title="Only you can hear this"
                           >
                             {isPreviewing ? (
                               <>
                                 <Square className="w-3 h-3 fill-current" />
-                                Durdur
+                                Stop
                               </>
                             ) : (
                               <>
                                 <Play className="w-3 h-3 fill-current" />
-                                Önizle
+                                Preview
                               </>
                             )}
                           </button>
@@ -601,12 +601,12 @@ export function SoundboardPanel({
                             ) : isAdded ? (
                               <>
                                 <Check className="w-3 h-3" />
-                                Eklendi
+                                Added
                               </>
                             ) : (
                               <>
                                 <Plus className="w-3 h-3" />
-                                Ekle
+                                Add
                               </>
                             )}
                           </button>
@@ -617,11 +617,11 @@ export function SoundboardPanel({
                 </div>
               ) : hasSearched ? (
                 <div className="py-6 text-center text-xs text-[#949BA4]">
-                  Sonuç bulunamadı. Başka bir anahtar kelime deneyin.
+                  No results found. Try another keyword.
                 </div>
               ) : (
                 <div className="py-6 text-center text-xs text-[#949BA4]">
-                  MyInstants üzerinden ses arayın, önce kendiniz önizleyin ve tek tıkla sunucuya ekleyin.
+                  Search sounds on MyInstants, preview them privately, and add them to the server in one click.
                 </div>
               )}
             </div>
@@ -636,7 +636,7 @@ export function SoundboardPanel({
               >
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#DBDEE1]">
                   <Link2 className="w-3.5 h-3.5 text-[var(--hz-accent,#5865F2)]" />
-                  MyInstants Bağlantısı Ekle
+                  Add MyInstants Link
                 </div>
                 <input
                   type="url"
@@ -654,7 +654,7 @@ export function SoundboardPanel({
                   maxLength={32}
                   value={linkName}
                   onChange={(e) => setLinkName(e.target.value)}
-                  placeholder="Özel ad (isteğe bağlı)"
+                  placeholder="Custom name (optional)"
                   className="w-full bg-[var(--hz-bg-sidebar,#2B2D31)] text-xs text-white rounded px-2.5 py-2 outline-none focus:ring-1 focus:ring-[var(--hz-accent,#5865F2)]"
                 />
                 {linkError && <div className="text-xs text-[#FA777C]">{linkError}</div>}
@@ -670,14 +670,14 @@ export function SoundboardPanel({
                     ) : (
                       <Plus className="w-3.5 h-3.5" />
                     )}
-                    {addingLink ? 'Ekleniyor...' : 'Bağlantı Ekle'}
+                    {addingLink ? 'Adding...' : 'Add Link'}
                   </button>
                 </div>
               </form>
 
               <div className="flex items-center gap-2 text-[11px] text-[#949BA4]">
                 <div className="h-px flex-1 bg-white/10" />
-                <span>veya yerel dosya yükle</span>
+                <span>or upload a local file</span>
                 <div className="h-px flex-1 bg-white/10" />
               </div>
 
@@ -687,14 +687,14 @@ export function SoundboardPanel({
                 className="p-3 rounded-lg bg-[var(--hz-bg-rail,#1E1F22)] border border-white/10 space-y-2.5"
               >
                 <div className="text-[11px] text-[#949BA4]">
-                  + Ses Ekle (Max 250 KB, MP3/WAV/OGG/WebM)
+                  + Add Sound (Max 250 KB, MP3/WAV/OGG/WebM)
                 </div>
                 <input
                   type="text"
                   maxLength={32}
                   value={soundName}
                   onChange={(e) => setSoundName(e.target.value)}
-                  placeholder="Ses adı (ör. Alkış)"
+                  placeholder="Sound name (e.g. Applause)"
                   className="w-full bg-[var(--hz-bg-sidebar,#2B2D31)] text-xs text-white rounded px-2.5 py-2 outline-none focus:ring-1 focus:ring-[var(--hz-accent,#5865F2)]"
                 />
                 <input
@@ -718,7 +718,7 @@ export function SoundboardPanel({
                     className="flex items-center gap-1.5 bg-[var(--hz-accent,#5865F2)] hover:bg-[var(--hz-accent-hover,#4752C4)] disabled:opacity-50 text-white text-xs font-medium px-3 py-1.5 rounded cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    {uploading ? 'Yükleniyor...' : 'Yükle'}
+                    {uploading ? 'Uploading...' : 'Upload'}
                   </button>
                 </div>
               </form>

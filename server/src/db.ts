@@ -344,11 +344,11 @@ export function createDb(dbPath: string, defaultInviteCode?: string): AppDb {
     );
     db.exec('BEGIN');
     try {
-      insert.run('genel', 'text', 0);
-      insert.run('oyun', 'text', 1);
-      insert.run('linkler', 'text', 2);
-      insert.run('Sohbet 1', 'voice', 0);
-      insert.run('Sohbet 2', 'voice', 1);
+      insert.run('general', 'text', 0);
+      insert.run('games', 'text', 1);
+      insert.run('links', 'text', 2);
+      insert.run('Voice 1', 'voice', 0);
+      insert.run('Voice 2', 'voice', 1);
       insert.run('AFK', 'voice', 2);
       db.exec('COMMIT');
     } catch (err) {

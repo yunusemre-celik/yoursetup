@@ -12,7 +12,7 @@ export function createDmsRouter(db: AppDb, config: AppConfig): Router {
   router.get('/:userId', (req: AuthedRequest, res) => {
     const otherUserId = Number(req.params.userId);
     if (!Number.isInteger(otherUserId) || otherUserId <= 0) {
-      res.status(400).json({ error: 'Geçersiz kullanıcı ID.' });
+      res.status(400).json({ error: 'Invalid user ID.' });
       return;
     }
 
@@ -20,7 +20,7 @@ export function createDmsRouter(db: AppDb, config: AppConfig): Router {
       .prepare('SELECT id FROM users WHERE id = ?')
       .get(otherUserId);
     if (!otherUser) {
-      res.status(404).json({ error: 'Kullanıcı bulunamadı.' });
+      res.status(404).json({ error: 'User not found.' });
       return;
     }
 

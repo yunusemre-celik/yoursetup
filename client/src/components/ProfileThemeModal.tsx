@@ -16,9 +16,9 @@ interface ProfileThemeModalProps {
 }
 
 const STATUS_OPTIONS: Array<{ id: UserStatus; label: string; color: string }> = [
-  { id: 'online', label: 'Çevrimiçi', color: '#23A55A' },
-  { id: 'idle', label: 'Boşta', color: '#FAA61A' },
-  { id: 'dnd', label: 'Rahatsız Etmeyin', color: '#F23F43' },
+  { id: 'online', label: 'Online', color: '#23A55A' },
+  { id: 'idle', label: 'Idle', color: '#FAA61A' },
+  { id: 'dnd', label: 'Do Not Disturb', color: '#F23F43' },
 ];
 
 export function ProfileThemeModal({
@@ -67,11 +67,11 @@ export function ProfileThemeModal({
         customStatus: customStatus.trim(),
       });
       onUserUpdated(res.user);
-      setMessage({ type: 'ok', text: 'Profil kaydedildi.' });
+      setMessage({ type: 'ok', text: 'Profile saved.' });
     } catch (err: unknown) {
       setMessage({
         type: 'err',
-        text: err instanceof Error ? err.message : 'Profil güncellenemedi.',
+        text: err instanceof Error ? err.message : 'Failed to update profile.',
       });
     } finally {
       setSaving(false);
@@ -89,7 +89,7 @@ export function ProfileThemeModal({
       >
         {/* Header */}
         <div className="px-5 py-4 bg-[var(--hz-bg-sidebar)] border-b border-black/25 flex items-center justify-between shrink-0">
-          <h2 className="font-bold text-white text-base">Profil &amp; Tema</h2>
+          <h2 className="font-bold text-white text-base">Profile &amp; Theme</h2>
           <button
             type="button"
             onClick={onClose}
@@ -111,7 +111,7 @@ export function ProfileThemeModal({
             }`}
           >
             <UserIcon className="w-3.5 h-3.5" />
-            <span>Profil</span>
+            <span>Profile</span>
           </button>
           <button
             type="button"
@@ -123,7 +123,7 @@ export function ProfileThemeModal({
             }`}
           >
             <Palette className="w-3.5 h-3.5" />
-            <span>Görünüm &amp; Tema</span>
+            <span>Appearance &amp; Theme</span>
           </button>
         </div>
 
@@ -164,7 +164,7 @@ export function ProfileThemeModal({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-                  Görünen Ad
+                  Display Name
                 </label>
                 <input
                   type="text"
@@ -178,7 +178,7 @@ export function ProfileThemeModal({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-                  Durum
+                  Status
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {STATUS_OPTIONS.map((opt) => (
@@ -204,21 +204,21 @@ export function ProfileThemeModal({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-                  Özel Durum
+                  Custom Status
                 </label>
                 <input
                   type="text"
                   maxLength={60}
                   value={customStatus}
                   onChange={(e) => setCustomStatus(e.target.value)}
-                  placeholder="ör. CS2 oynuyor, müzik dinliyor..."
+                  placeholder="e.g. Playing CS2, listening to music..."
                   className="w-full bg-[var(--hz-bg-rail)] text-sm text-white rounded-md px-3 py-2 outline-none focus:ring-2 focus:ring-[var(--hz-accent)]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-[#B5BAC1] mb-1.5">
-                  Avatar Rengi
+                  Avatar Color
                 </label>
                 <label className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[var(--hz-bg-sidebar)] border border-white/10 cursor-pointer hover:border-white/25 transition-colors">
                   <div className="flex items-center gap-2.5">
@@ -229,7 +229,7 @@ export function ProfileThemeModal({
                       className="w-9 h-9 rounded-md cursor-pointer bg-transparent border-0 p-0"
                     />
                     <span className="text-xs text-[#DBDEE1]">
-                      İstediğin rengi seç
+                      Choose any color
                     </span>
                   </div>
                   <span className="text-xs font-mono text-[#949BA4] uppercase bg-[var(--hz-bg-rail)] px-2 py-1 rounded">
@@ -256,25 +256,25 @@ export function ProfileThemeModal({
                   onClick={onClose}
                   className="px-3 py-2 rounded-md text-xs font-medium text-[#B5BAC1] hover:text-white cursor-pointer"
                 >
-                  Kapat
+                  Close
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="px-4 py-2 rounded-md bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                 >
-                  {saving ? 'Kaydediliyor...' : 'Kaydet'}
+                  {saving ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </form>
           ) : (
             <div className="space-y-4">
               <p className="text-xs text-[#949BA4] leading-relaxed">
-                Kendi temanı oluştur: seçtiğin renkler anında uygulanır ve tarayıcında
-                saklanır.
+                Create your own theme: the colors you pick are applied immediately and saved
+                in your browser.
               </p>
 
-              {/* Birincil Renk */}
+              {/* Primary Color */}
               <label className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[var(--hz-bg-sidebar)] border border-white/10 cursor-pointer hover:border-white/25 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <input
@@ -284,9 +284,9 @@ export function ProfileThemeModal({
                     className="w-10 h-10 rounded-md cursor-pointer bg-transparent border-0 p-0 shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white">Birincil Renk</div>
+                    <div className="text-sm font-semibold text-white">Primary Color</div>
                     <div className="text-[11px] text-[#949BA4]">
-                      Butonlar, vurgular ve aktif öğeler
+                      Buttons, accents, and active elements
                     </div>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export function ProfileThemeModal({
                 </span>
               </label>
 
-              {/* İkincil Renk */}
+              {/* Secondary Color */}
               <label className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[var(--hz-bg-sidebar)] border border-white/10 cursor-pointer hover:border-white/25 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   <input
@@ -305,9 +305,9 @@ export function ProfileThemeModal({
                     className="w-10 h-10 rounded-md cursor-pointer bg-transparent border-0 p-0 shrink-0"
                   />
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white">İkincil Renk</div>
+                    <div className="text-sm font-semibold text-white">Secondary Color</div>
                     <div className="text-[11px] text-[#949BA4]">
-                      Arka plan ve panel tonları
+                      Background and panel tones
                     </div>
                   </div>
                 </div>
@@ -323,14 +323,14 @@ export function ProfileThemeModal({
                   className="flex items-center gap-1.5 text-xs text-[#949BA4] hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Varsayılana Sıfırla</span>
+                  <span>Reset to Default</span>
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
                   className="px-4 py-2 rounded-md bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] text-white text-xs font-semibold cursor-pointer"
                 >
-                  Tamam
+                  Done
                 </button>
               </div>
             </div>

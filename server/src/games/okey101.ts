@@ -79,9 +79,9 @@ export interface Okey101PublicState {
 export const OKEY_COLORS: readonly OkeyColor[] = ['red', 'blue', 'black', 'yellow'];
 
 const OKEY_BOT_PROFILES = [
-  { username: 'okey_osman', displayName: 'Kahveci Osman (Bot)', avatarColor: '#D97706' },
-  { username: 'okey_huseyin', displayName: 'Çaycı Hüseyin (Bot)', avatarColor: '#059669' },
-  { username: 'okey_kemal', displayName: 'Usta Kemal (Bot)', avatarColor: '#2563EB' },
+  { username: 'okey_osman', displayName: 'Barista Osman (Bot)', avatarColor: '#D97706' },
+  { username: 'okey_huseyin', displayName: 'Tea Master Huseyin (Bot)', avatarColor: '#059669' },
+  { username: 'okey_kemal', displayName: 'Master Kemal (Bot)', avatarColor: '#2563EB' },
 ];
 
 export function createOkeyDeck(): OkeyTile[] {
@@ -295,14 +295,14 @@ export class Okey101Game {
 
   join(user: OkeyPlayerInfo): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Oyun devam ederken masaya oturulamaz.' };
+      return { ok: false, error: 'Cannot sit at the table while a game is in progress.' };
     }
     if (this.players.some((p) => p.userId === user.userId)) {
       return { ok: true };
     }
     const humanCount = this.players.filter((p) => !p.isBot).length;
     if (humanCount >= 4) {
-      return { ok: false, error: 'Okey 101 masası dolu (4 kişi).' };
+      return { ok: false, error: 'Okey 101 table is full (4 players).' };
     }
     // Remove a bot if table already has 4 with bots
     if (this.players.length >= 4) {
@@ -318,18 +318,18 @@ export class Okey101Game {
       openedScore: 0,
       discardPile: [],
     });
-    this.lastAction = `${user.displayName} Okey 101 masasına oturdu.`;
+    this.lastAction = `${user.displayName} joined the Okey 101 table.`;
     return { ok: true };
   }
 
   setAutoArrange(enabled: boolean): { ok: boolean; error?: string } {
     if (this.status !== 'lobby') {
-      return { ok: false, error: 'Dizme modu sadece lobide değiştirilebilir.' };
+      return { ok: false, error: 'Arrange mode can only be changed in the lobby.' };
     }
     this.autoArrange = Boolean(enabled);
     this.lastAction = this.autoArrange
-      ? 'Otomatik dizme açık.'
-      : 'Manuel dizme seçildi.';
+      ? 'Auto-arrange enabled.'
+      : 'Manual arrange selected.';
     return { ok: true };
   }
 
@@ -339,19 +339,19 @@ export class Okey101Game {
     const [removed] = this.players.splice(idx, 1);
     if (this.status === 'playing') {
       this.reset();
-      this.lastAction = `${removed.displayName} masadan kalktı, oyun sıfırlandı.`;
+      this.lastAction = `${removed.displayName} left the table; game reset.`;
     } else {
-      this.lastAction = `${removed.displayName} masadan kalktı.`;
+      this.lastAction = `${removed.displayName} left the table.`;
     }
     return { ok: true };
   }
 
   start(requesterId: number): { ok: boolean; error?: string } {
     if (this.status !== 'lobby' && this.status !== 'finished') {
-      return { ok: false, error: 'Oyun zaten devam ediyor.' };
+      return { ok: false, error: 'Game is already in progress.' };
     }
     if (!this.players.some((p) => p.userId === requesterId)) {
-      return { ok: false, error: 'Başlatmak için önce masaya oturmalısın.' };
+      return { ok: false, error: 'You must sit at the table first to start.' };
     }
 
     // Remove old bots then fill up to 4 seats with bots
@@ -401,15 +401,15 @@ export class Okey101Game {
 
     this.drawPile = deck;
     this.status = 'playing';
-    this.lastAction = `🎲 Taşlar dağıtıldı! Gösterge: ${this.indicator.color} ${this.indicator.number} → Okey: ${this.okeyColor} ${this.okeyNumber}. Sıra ${this.players[0].displayName} oyuncusunda.`;
+    this.lastAction = `🎲 Tiles dealt! Indicator: ${this.indicator.color} ${this.indicator.number} → Okey: ${this.okeyColor} ${this.okeyNumber}. It's ${this.players[0].displayName}'s turn.`;
     return { ok: true };
   }
 
   drawFromPile(userId: number): { ok: boolean; error?: string } {
-    if (this.status !== 'playing') return { ok: false, error: 'Aktif oyun yok.' };
+    if (this.status !== 'playing') return { ok: false, error: 'No active game.' };
     const cur = this.players[this.currentTurnIndex];
-    if (!cur || cur.userId !== userId) return { ok: false, error: 'Sıra sende değil.' };
-    if (this.turnPhase !== 'draw') return { ok: false, error: 'Şimdi taş atmalısın.' };
+    if (!cur || cur.userId !== userId) return { ok: false, error: 'It is not your turn.' };
+    if (this.turnPhase !== 'draw') return { ok: false, error: 'You must discard a tile now.' };
 
     const tile = this.drawPile.pop();
     if (!tile) {
@@ -418,24 +418,24 @@ export class Okey101Game {
     }
     cur.hand.push(tile);
     this.turnPhase = 'discard';
-    this.lastAction = `${cur.displayName} ortadan taş çekti.`;
+    this.lastAction = `${cur.displayName} drew a tile from the center pile.`;
     return { ok: true };
   }
 
   drawFromDiscard(userId: number): { ok: boolean; error?: string } {
-    if (this.status !== 'playing') return { ok: false, error: 'Aktif oyun yok.' };
+    if (this.status !== 'playing') return { ok: false, error: 'No active game.' };
     const cur = this.players[this.currentTurnIndex];
-    if (!cur || cur.userId !== userId) return { ok: false, error: 'Sıra sende değil.' };
-    if (this.turnPhase !== 'draw') return { ok: false, error: 'Şimdi taş atmalısın.' };
+    if (!cur || cur.userId !== userId) return { ok: false, error: 'It is not your turn.' };
+    if (this.turnPhase !== 'draw') return { ok: false, error: 'You must discard a tile now.' };
 
     const prevIdx = (this.currentTurnIndex + this.players.length - 1) % this.players.length;
     const prevPlayer = this.players[prevIdx];
     const tile = prevPlayer.discardPile.pop();
-    if (!tile) return { ok: false, error: 'Solda alınacak taş yok.' };
+    if (!tile) return { ok: false, error: 'No discard tile available on the left.' };
 
     cur.hand.push(tile);
     this.turnPhase = 'discard';
-    this.lastAction = `${cur.displayName}, ${prevPlayer.displayName} oyuncusunun attığı taşı aldı.`;
+    this.lastAction = `${cur.displayName} took ${prevPlayer.displayName}'s discarded tile.`;
     return { ok: true };
   }
 
@@ -444,15 +444,15 @@ export class Okey101Game {
     groups: string[][]
   ): { ok: boolean; error?: string; totalPoints?: number } {
     if (this.status !== 'playing' || !this.okeyColor || !this.okeyNumber) {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     const cur = this.players[this.currentTurnIndex];
-    if (!cur || cur.userId !== userId) return { ok: false, error: 'Sıra sende değil.' };
+    if (!cur || cur.userId !== userId) return { ok: false, error: 'It is not your turn.' };
     if (this.turnPhase !== 'discard') {
-      return { ok: false, error: 'Önce taş çekmelisin.' };
+      return { ok: false, error: 'You must draw a tile first.' };
     }
     if (!Array.isArray(groups) || groups.length === 0) {
-      return { ok: false, error: 'En az bir per/seri veya 5 çift seçmelisin.' };
+      return { ok: false, error: 'Select at least one set/run or 5 pairs.' };
     }
 
     const usedIds = new Set<string>();
@@ -461,13 +461,13 @@ export class Okey101Game {
 
     for (const grp of groups) {
       if (!Array.isArray(grp) || grp.length < 2) {
-        return { ok: false, error: 'Geçersiz taş grubu.' };
+        return { ok: false, error: 'Invalid tile group.' };
       }
       const tiles: OkeyTile[] = [];
       for (const id of grp) {
-        if (usedIds.has(id)) return { ok: false, error: 'Aynı taş birden fazla grupta kullanılamaz.' };
+        if (usedIds.has(id)) return { ok: false, error: 'The same tile cannot be used in multiple groups.' };
         const t = tileById.get(id);
-        if (!t) return { ok: false, error: 'Seçilen taş elinde bulunamadı.' };
+        if (!t) return { ok: false, error: 'Selected tile not found in your hand.' };
         usedIds.add(id);
         tiles.push(t);
       }
@@ -478,11 +478,11 @@ export class Okey101Game {
     const allPairs = resolvedGroups.every((g) => g.length === 2);
     if (allPairs) {
       if (!cur.hasOpened && resolvedGroups.length < 5) {
-        return { ok: false, error: 'Çift açmak için en az 5 çift gerekir.' };
+        return { ok: false, error: 'At least 5 pairs are required to open by pairs.' };
       }
       for (const g of resolvedGroups) {
         if (!validateOkeyPair(g, this.okeyColor, this.okeyNumber)) {
-          return { ok: false, error: 'Seçilen çiftlerden biri geçersiz.' };
+          return { ok: false, error: 'One of the selected pairs is invalid.' };
         }
       }
       for (const g of resolvedGroups) {
@@ -498,7 +498,7 @@ export class Okey101Game {
       cur.hand = cur.hand.filter((t) => !usedIds.has(t.id));
       cur.hasOpened = true;
       cur.openedByPairs = true;
-      this.lastAction = `✨ ${cur.displayName} ${resolvedGroups.length} çift ile el açtı!`;
+      this.lastAction = `✨ ${cur.displayName} opened with ${resolvedGroups.length} pairs!`;
       if (cur.hand.length === 0) this.finishGame(cur.userId);
       return { ok: true, totalPoints: 0 };
     }
@@ -509,7 +509,7 @@ export class Okey101Game {
     for (const g of resolvedGroups) {
       const check = validateOkeyMeld(g, this.okeyColor, this.okeyNumber);
       if (!check.valid) {
-        return { ok: false, error: 'Gruplardan biri geçerli bir per veya seri değil.' };
+        return { ok: false, error: 'One of the groups is not a valid set or run.' };
       }
       totalPoints += check.points;
       validated.push({ type: check.type, ordered: check.ordered, points: check.points });
@@ -518,7 +518,7 @@ export class Okey101Game {
     if (!cur.hasOpened && totalPoints < 101) {
       return {
         ok: false,
-        error: `İlk el açmak için en az 101 puan gerekir (şu an: ${totalPoints} puan).`,
+        error: `At least 101 points are required for your initial meld (current: ${totalPoints} pts).`,
       };
     }
 
@@ -537,8 +537,8 @@ export class Okey101Game {
     cur.hasOpened = true;
     cur.openedScore += totalPoints;
     this.lastAction = wasFirstOpen
-      ? `🔥 ${cur.displayName} ${totalPoints} puanla el açtı!`
-      : `✨ ${cur.displayName} masaya +${totalPoints} puanlık per/seri indirdi.`;
+      ? `🔥 ${cur.displayName} opened with ${totalPoints} points!`
+      : `✨ ${cur.displayName} laid down melds worth +${totalPoints} points.`;
 
     if (cur.hand.length === 0) {
       this.finishGame(cur.userId);
@@ -548,31 +548,31 @@ export class Okey101Game {
 
   layoffTile(userId: number, tileId: string, meldId: string): { ok: boolean; error?: string } {
     if (this.status !== 'playing' || !this.okeyColor || !this.okeyNumber) {
-      return { ok: false, error: 'Aktif oyun yok.' };
+      return { ok: false, error: 'No active game.' };
     }
     const cur = this.players[this.currentTurnIndex];
-    if (!cur || cur.userId !== userId) return { ok: false, error: 'Sıra sende değil.' };
-    if (this.turnPhase !== 'discard') return { ok: false, error: 'Önce taş çekmelisin.' };
-    if (!cur.hasOpened) return { ok: false, error: 'İşlek atmak için önce el açmalısın.' };
+    if (!cur || cur.userId !== userId) return { ok: false, error: 'It is not your turn.' };
+    if (this.turnPhase !== 'discard') return { ok: false, error: 'You must draw a tile first.' };
+    if (!cur.hasOpened) return { ok: false, error: 'You must open your hand before laying off tiles.' };
 
     const tileIdx = cur.hand.findIndex((t) => t.id === tileId);
-    if (tileIdx === -1) return { ok: false, error: 'Taş elinde yok.' };
+    if (tileIdx === -1) return { ok: false, error: 'Tile is not in your hand.' };
 
     const meld = this.tableMelds.find((m) => m.id === meldId);
     if (!meld || meld.type === 'pair') {
-      return { ok: false, error: 'Bu gruba işlek atılamaz.' };
+      return { ok: false, error: 'Cannot lay off tiles onto this meld.' };
     }
 
     const candidate = [...meld.tiles, cur.hand[tileIdx]];
     const check = validateOkeyMeld(candidate, this.okeyColor, this.okeyNumber);
     if (!check.valid) {
-      return { ok: false, error: 'Bu taş seçilen per/seriye uymuyor.' };
+      return { ok: false, error: 'This tile does not fit the selected meld.' };
     }
 
     meld.tiles = check.ordered;
     meld.points = check.points;
     cur.hand.splice(tileIdx, 1);
-    this.lastAction = `🧩 ${cur.displayName} masaya işlek taş attı!`;
+    this.lastAction = `🧩 ${cur.displayName} laid off a tile onto the table!`;
 
     if (cur.hand.length === 0) {
       this.finishGame(cur.userId);
@@ -581,13 +581,13 @@ export class Okey101Game {
   }
 
   discardTile(userId: number, tileId: string): { ok: boolean; error?: string } {
-    if (this.status !== 'playing') return { ok: false, error: 'Aktif oyun yok.' };
+    if (this.status !== 'playing') return { ok: false, error: 'No active game.' };
     const cur = this.players[this.currentTurnIndex];
-    if (!cur || cur.userId !== userId) return { ok: false, error: 'Sıra sende değil.' };
-    if (this.turnPhase !== 'discard') return { ok: false, error: 'Önce taş çekmelisin.' };
+    if (!cur || cur.userId !== userId) return { ok: false, error: 'It is not your turn.' };
+    if (this.turnPhase !== 'discard') return { ok: false, error: 'You must draw a tile first.' };
 
     const idx = cur.hand.findIndex((t) => t.id === tileId);
-    if (idx === -1) return { ok: false, error: 'Taş elinde yok.' };
+    if (idx === -1) return { ok: false, error: 'Tile is not in your hand.' };
 
     const [discarded] = cur.hand.splice(idx, 1);
     cur.discardPile.push(discarded);
@@ -604,7 +604,7 @@ export class Okey101Game {
 
     this.currentTurnIndex = (this.currentTurnIndex + 1) % this.players.length;
     this.turnPhase = 'draw';
-    this.lastAction = `${cur.displayName} taş attı. Sıra ${this.players[this.currentTurnIndex].displayName} oyuncusunda.`;
+    this.lastAction = `${cur.displayName} discarded a tile. It's ${this.players[this.currentTurnIndex].displayName}'s turn.`;
     return { ok: true };
   }
 
@@ -771,8 +771,8 @@ export class Okey101Game {
     this.loserId = losers[0]?.userId ?? null;
 
     this.lastAction = winner
-      ? `🎉 ${winner.displayName} Okey 101'i kazandı!`
-      : 'Oyun bitti!';
+      ? `🎉 ${winner.displayName} won Okey 101!`
+      : 'Game over!';
   }
 
   reset(): void {
@@ -796,7 +796,7 @@ export class Okey101Game {
     this.loserId = null;
     this.penalties = {};
     this.settlement = null;
-    this.lastAction = 'Okey 101 masası sıfırlandı.';
+    this.lastAction = 'Okey 101 table reset.';
   }
 
   getPublicStateFor(userId: number): Okey101PublicState {

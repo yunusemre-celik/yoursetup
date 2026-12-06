@@ -109,7 +109,7 @@ export function createRequireAuth(db: AppDb, config: AppConfig) {
     const token = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
     const user = resolveUserFromCookie(token, db, config.jwtSecret);
     if (!user) {
-      res.status(401).json({ error: 'Oturum gerekli.' });
+      res.status(401).json({ error: 'Authentication required.' });
       return;
     }
     req.user = user;
@@ -128,7 +128,7 @@ export function createAuthRateLimiter(
     const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
     if (recent.length >= maxRequests) {
       res.status(429).json({
-        error: 'Çok fazla deneme yaptınız. Lütfen biraz bekleyin.',
+        error: 'Too many attempts. Please wait a moment.',
       });
       return;
     }

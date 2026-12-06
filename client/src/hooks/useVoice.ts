@@ -170,7 +170,7 @@ function getErrorInfo(err: unknown): { name: string; message: string } {
 
 function formatMicError(err: unknown): string {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    return 'Mikrofon erişimi için güvenli bağlantı (HTTPS) gerekiyor.';
+    return 'A secure connection (HTTPS) is required for microphone access.';
   }
   const { name, message } = getErrorInfo(err);
   const combined = `${name} ${message}`.toLowerCase();
@@ -181,33 +181,33 @@ function formatMicError(err: unknown): string {
     combined.includes('permission denied') ||
     combined.includes('not allowed')
   ) {
-    return 'Mikrofon izni reddedildi. Tarayıcı adres çubuğundan mikrofon izni verin.';
+    return 'Microphone permission was denied. Allow microphone access in your browser address bar.';
   }
   if (
     name === 'NotFoundError' ||
     name === 'DevicesNotFoundError' ||
     combined.includes('requested device not found')
   ) {
-    return 'Mikrofon cihazı bulunamadı. Mikrofonunuzun bağlı olduğundan emin olun.';
+    return 'No microphone found. Please make sure your microphone is connected.';
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Mikrofon başka bir uygulama tarafından kullanılıyor veya erişilemiyor.';
+    return 'Microphone is in use by another app or cannot be accessed.';
   }
   if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
-    return 'Seçili mikrofon kullanılamıyor. Ses ayarlarından başka bir mikrofon seçin.';
+    return 'The selected microphone is unavailable. Choose another microphone in Audio Settings.';
   }
-  return 'Mikrofon açılamadı. Tarayıcı izinlerinizi ve mikrofon bağlantınızı kontrol edin.';
+  return 'Could not access microphone. Please check your browser permissions and microphone connection.';
 }
 
 function formatConnectionError(err: unknown): string {
   const { message } = getErrorInfo(err);
-  if (!message) return 'Ses kanalına bağlanılamadı.';
+  if (!message) return 'Could not connect to the voice channel.';
 
   if (/pc connection|ice|peerconnection|media/i.test(message)) {
-    return 'Ses sunucusuna (WebRTC) bağlanılamadı. Ağ veya güvenlik duvarı bağlantıyı engelliyor olabilir.';
+    return 'Could not connect to the voice server (WebRTC). A network or firewall may be blocking the connection.';
   }
   if (/signal|websocket|network|failed to fetch|timeout/i.test(message)) {
-    return 'Ses sunucusuna ulaşılamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.';
+    return 'Could not reach the voice server. Please check your connection and try again.';
   }
   return message;
 }
@@ -635,7 +635,7 @@ export function useVoice(socket: Socket | null): UseVoiceResult {
           if (roomRef.current !== room) return;
           if (pub.source === Track.Source.ScreenShare && pub.track) {
             const uid = Number(room.localParticipant.identity);
-            const username = room.localParticipant.name || 'Sen';
+            const username = room.localParticipant.name || 'You';
             setIsScreenSharing(true);
             setScreenShares((prev) => [
               ...prev.filter((s) => !s.isLocal),
@@ -701,7 +701,7 @@ export function useVoice(socket: Socket | null): UseVoiceResult {
           setSpeakingUserIds(new Set());
           socket?.emit('voice:leave');
           if (reason && reason !== DisconnectReason.CLIENT_INITIATED) {
-            setError('Ses bağlantısı koptu. Tekrar bağlanmak için kanala tıklayın.');
+            setError('Voice connection lost. Click the channel to reconnect.');
           }
         });
 
@@ -730,7 +730,7 @@ export function useVoice(socket: Socket | null): UseVoiceResult {
           if (!micResult.ok) {
             effectiveMuted = true;
             setMuted(true);
-            setError(`${micResult.errorMessage} Odayı dinlemeye devam edebilirsiniz.`);
+            setError(`${micResult.errorMessage} You can still listen to the channel.`);
           }
         } else {
           if (pttEnabledRef.current) {
@@ -900,7 +900,7 @@ export function useVoice(socket: Socket | null): UseVoiceResult {
         // User cancelled the browser screen share picker
         return;
       }
-      setError('Ekran paylaşımı başlatılamadı.');
+      setError('Could not start screen sharing.');
     }
   }, []);
 

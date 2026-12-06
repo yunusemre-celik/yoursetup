@@ -33,7 +33,7 @@ export function createChannelsRouter(
 
   router.post('/', (req: AuthedRequest, res) => {
     if (!req.user?.isAdmin) {
-      res.status(403).json({ error: 'Sadece admin kanal oluşturabilir.' });
+      res.status(403).json({ error: 'Only admins can create channels.' });
       return;
     }
 
@@ -41,12 +41,12 @@ export function createChannelsRouter(
     const type = req.body?.type;
 
     if (type !== 'text' && type !== 'voice') {
-      res.status(400).json({ error: 'Geçersiz kanal türü.' });
+      res.status(400).json({ error: 'Invalid channel type.' });
       return;
     }
 
     if (rawName.length < 1 || rawName.length > 32) {
-      res.status(400).json({ error: 'Kanal adı 1–32 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Channel name must be 1–32 characters.' });
       return;
     }
 
@@ -82,13 +82,13 @@ export function createChannelsRouter(
 
   router.patch('/:id', (req: AuthedRequest, res) => {
     if (!req.user?.isAdmin) {
-      res.status(403).json({ error: 'Sadece admin kanal adını değiştirebilir.' });
+      res.status(403).json({ error: 'Only admins can rename channels.' });
       return;
     }
 
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kanal ID.' });
+      res.status(400).json({ error: 'Invalid channel ID.' });
       return;
     }
 
@@ -97,13 +97,13 @@ export function createChannelsRouter(
       .get(id) as ChannelRow | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Kanal bulunamadı.' });
+      res.status(404).json({ error: 'Channel not found.' });
       return;
     }
 
     const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
     if (rawName.length < 1 || rawName.length > 32) {
-      res.status(400).json({ error: 'Kanal adı 1–32 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Channel name must be 1–32 characters.' });
       return;
     }
 
@@ -127,13 +127,13 @@ export function createChannelsRouter(
 
   router.delete('/:id', (req: AuthedRequest, res) => {
     if (!req.user?.isAdmin) {
-      res.status(403).json({ error: 'Sadece admin kanal silebilir.' });
+      res.status(403).json({ error: 'Only admins can delete channels.' });
       return;
     }
 
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kanal ID.' });
+      res.status(400).json({ error: 'Invalid channel ID.' });
       return;
     }
 
@@ -142,7 +142,7 @@ export function createChannelsRouter(
       .get(id) as { id: number; type: string } | undefined;
 
     if (!existing) {
-      res.status(404).json({ error: 'Kanal bulunamadı.' });
+      res.status(404).json({ error: 'Channel not found.' });
       return;
     }
 
@@ -153,7 +153,7 @@ export function createChannelsRouter(
     ).c;
 
     if (sameTypeCount <= 1) {
-      res.status(400).json({ error: 'Bu türdeki son kanal silinemez.' });
+      res.status(400).json({ error: 'Cannot delete the last channel of this type.' });
       return;
     }
 
@@ -165,7 +165,7 @@ export function createChannelsRouter(
   router.get('/:id/messages', (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kanal ID.' });
+      res.status(400).json({ error: 'Invalid channel ID.' });
       return;
     }
 
@@ -173,7 +173,7 @@ export function createChannelsRouter(
       .prepare("SELECT id FROM channels WHERE id = ? AND type = 'text'")
       .get(id);
     if (!channel) {
-      res.status(404).json({ error: 'Metin kanalı bulunamadı.' });
+      res.status(404).json({ error: 'Text channel not found.' });
       return;
     }
 
@@ -192,7 +192,7 @@ export function createChannelsRouter(
   router.get('/:id/polls', (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kanal ID.' });
+      res.status(400).json({ error: 'Invalid channel ID.' });
       return;
     }
 
@@ -200,7 +200,7 @@ export function createChannelsRouter(
       .prepare("SELECT id FROM channels WHERE id = ? AND type = 'text'")
       .get(id);
     if (!channel) {
-      res.status(404).json({ error: 'Metin kanalı bulunamadı.' });
+      res.status(404).json({ error: 'Text channel not found.' });
       return;
     }
 
@@ -210,7 +210,7 @@ export function createChannelsRouter(
   router.post('/:id/polls', (req: AuthedRequest, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: 'Geçersiz kanal ID.' });
+      res.status(400).json({ error: 'Invalid channel ID.' });
       return;
     }
 
@@ -218,14 +218,14 @@ export function createChannelsRouter(
       .prepare("SELECT id FROM channels WHERE id = ? AND type = 'text'")
       .get(id);
     if (!channel) {
-      res.status(404).json({ error: 'Metin kanalı bulunamadı.' });
+      res.status(404).json({ error: 'Text channel not found.' });
       return;
     }
 
     const question =
       typeof req.body?.question === 'string' ? req.body.question.trim() : '';
     if (question.length < 1 || question.length > 200) {
-      res.status(400).json({ error: 'Soru 1–200 karakter olmalıdır.' });
+      res.status(400).json({ error: 'Question must be 1–200 characters.' });
       return;
     }
 
@@ -236,7 +236,7 @@ export function createChannelsRouter(
       .filter((o: string) => o.length > 0 && o.length <= 80);
 
     if (cleanedOptions.length < 2 || cleanedOptions.length > 6) {
-      res.status(400).json({ error: 'Anket 2–6 geçerli seçenek içermelidir.' });
+      res.status(400).json({ error: 'Poll must have 2–6 valid options.' });
       return;
     }
 

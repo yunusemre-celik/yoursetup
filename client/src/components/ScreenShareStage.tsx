@@ -68,8 +68,8 @@ export function ScreenShareStage({
           <Monitor className="w-4 h-4 text-[#23A55A] shrink-0" />
           <span className="text-xs font-semibold text-white truncate">
             {activeShare.isLocal
-              ? 'Ekranını paylaşıyorsun'
-              : `${activeShare.username} ekran paylaşıyor`}
+              ? 'You are sharing your screen'
+              : `${activeShare.username} is sharing their screen`}
           </span>
 
           {screenShares.length > 1 && (
@@ -91,7 +91,7 @@ export function ScreenShareStage({
                         : 'bg-[var(--hz-bg-rail,#1E1F22)] text-[#B5BAC1] hover:text-white'
                     }`}
                   >
-                    {share.isLocal ? 'Sen' : share.username}
+                    {share.isLocal ? 'You' : share.username}
                   </button>
                 );
               })}
@@ -104,28 +104,28 @@ export function ScreenShareStage({
             <button
               type="button"
               onClick={handleFullscreen}
-              title="Tam Ekran"
+              title="Fullscreen"
               className="flex items-center gap-1 px-2 py-1 rounded text-xs text-[#B5BAC1] hover:text-white hover:bg-[var(--hz-bg-hover,#35373C)] transition-colors cursor-pointer"
             >
               <Maximize2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Tam Ekran</span>
+              <span className="hidden sm:inline">Fullscreen</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setMinimized((v) => !v)}
-            title={minimized ? 'Göster' : 'Gizle'}
+            title={minimized ? 'Show' : 'Hide'}
             className="flex items-center gap-1 px-2 py-1 rounded text-xs text-[#B5BAC1] hover:text-white hover:bg-[var(--hz-bg-hover,#35373C)] transition-colors cursor-pointer"
           >
             {minimized ? (
               <>
                 <ChevronDown className="w-3.5 h-3.5" />
-                <span>Göster</span>
+                <span>Show</span>
               </>
             ) : (
               <>
                 <ChevronUp className="w-3.5 h-3.5" />
-                <span>Gizle</span>
+                <span>Hide</span>
               </>
             )}
           </button>
@@ -136,7 +136,7 @@ export function ScreenShareStage({
               className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-[#DA373C] hover:bg-[#B82D31] text-white transition-colors cursor-pointer"
             >
               <MonitorOff className="w-3.5 h-3.5" />
-              <span>Yayını Durdur</span>
+              <span>Stop Sharing</span>
             </button>
           )}
         </div>

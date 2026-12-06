@@ -137,7 +137,7 @@ function SpoilerSpan({ text }: { text: string }) {
   return (
     <span
       onClick={() => setRevealed((v) => !v)}
-      title={revealed ? 'Gizle' : 'Spoilerı göster'}
+      title={revealed ? 'Hide' : 'Reveal spoiler'}
       className={`rounded px-1 py-0.5 cursor-pointer transition-colors ${
         revealed
           ? 'bg-white/10 text-[#DBDEE1]'
@@ -206,14 +206,14 @@ function renderSafeMarkdown(content: string) {
 function formatTypingLabel(typingUsers: TypingUser[]): string {
   if (typingUsers.length === 0) return '';
   if (typingUsers.length === 1) {
-    return `${typingUsers[0].displayName || typingUsers[0].username} yazıyor...`;
+    return `${typingUsers[0].displayName || typingUsers[0].username} is typing...`;
   }
   if (typingUsers.length === 2) {
     const a = typingUsers[0].displayName || typingUsers[0].username;
     const b = typingUsers[1].displayName || typingUsers[1].username;
-    return `${a} ve ${b} yazıyor...`;
+    return `${a} and ${b} are typing...`;
   }
-  return 'Birden fazla kişi yazıyor...';
+  return 'Several people are typing...';
 }
 
 export function ChatArea({
@@ -319,7 +319,7 @@ export function ChatArea({
     if ('everyone'.startsWith(q) || q === '') {
       list.push({
         username: 'everyone',
-        displayName: 'Herkes (@everyone)',
+        displayName: 'Everyone (@everyone)',
         avatarColor: '#FAA61A',
         isEveryone: true,
       });
@@ -439,11 +439,11 @@ export function ChatArea({
     const q = pollQuestion.trim();
     const opts = pollOptions.map((o) => o.trim()).filter(Boolean);
     if (!q) {
-      setPollError('Anket sorusu boş olamaz.');
+      setPollError('Poll question cannot be empty.');
       return;
     }
     if (opts.length < 2) {
-      setPollError('En az 2 seçenek girmelisiniz.');
+      setPollError('Please enter at least 2 options.');
       return;
     }
     setCreatingPoll(true);
@@ -454,7 +454,7 @@ export function ChatArea({
       setPollFormOpen(false);
       setPollsExpanded(true);
     } catch (err: unknown) {
-      setPollError(err instanceof Error ? err.message : 'Anket oluşturulamadı.');
+      setPollError(err instanceof Error ? err.message : 'Could not create poll.');
     } finally {
       setCreatingPoll(false);
     }
@@ -507,7 +507,7 @@ export function ChatArea({
           </button>
           <Hash className="w-5 h-5 text-[#80848E] shrink-0" />
           <h2 className="font-semibold text-white truncate">
-            {channel?.name ?? 'genel'}
+            {channel?.name ?? 'general'}
           </h2>
         </div>
 
@@ -519,7 +519,7 @@ export function ChatArea({
               setPinsOpen(false);
               setPollFormOpen((v) => !v);
             }}
-            title="Anket Oluştur"
+            title="Create Poll"
             className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium hover:bg-[var(--hz-bg-hover)] cursor-pointer transition-colors ${
               pollFormOpen
                 ? 'bg-[var(--hz-bg-hover)] text-white'
@@ -527,7 +527,7 @@ export function ChatArea({
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            <span className="hidden sm:inline">Anket</span>
+            <span className="hidden sm:inline">Poll</span>
           </button>
 
           {/* Search Toggle */}
@@ -545,7 +545,7 @@ export function ChatArea({
                   setSearchQuery(e.target.value);
                   if (!e.target.value.trim()) setSearchResults(null);
                 }}
-                placeholder="Kanalda ara..."
+                placeholder="Search in channel..."
                 className="bg-transparent text-xs text-white placeholder-[#6D6F78] outline-none w-32 sm:w-44"
               />
               <button
@@ -567,7 +567,7 @@ export function ChatArea({
                 setPinsOpen(false);
                 setSearchOpen(true);
               }}
-              title="Mesajlarda Ara"
+              title="Search Messages"
               className="text-[#B5BAC1] hover:text-white p-1.5 rounded hover:bg-[var(--hz-bg-hover)] cursor-pointer"
             >
               <Search className="w-4 h-4" />
@@ -579,7 +579,7 @@ export function ChatArea({
             <button
               type="button"
               onClick={() => setPinsOpen((v) => !v)}
-              title="Sabitlenen Mesajlar"
+              title="Pinned Messages"
               className={`relative p-1.5 rounded hover:bg-[var(--hz-bg-hover)] cursor-pointer transition-colors ${
                 pinsOpen ? 'text-white bg-[var(--hz-bg-hover)]' : 'text-[#B5BAC1] hover:text-white'
               }`}
@@ -597,7 +597,7 @@ export function ChatArea({
                 <div className="px-3.5 py-2.5 bg-[var(--hz-bg-panel)] border-b border-black/25 flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
                     <Pin className="w-3.5 h-3.5 text-[#FAA61A]" />
-                    <span>Sabitlenen Mesajlar</span>
+                    <span>Pinned Messages</span>
                   </div>
                   <button
                     type="button"
@@ -610,11 +610,11 @@ export function ChatArea({
                 <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
                   {loadingPins ? (
                     <div className="text-xs text-[#949BA4] text-center py-6">
-                      Yükleniyor...
+                      Loading...
                     </div>
                   ) : pinnedMessages.length === 0 ? (
                     <div className="text-xs text-[#949BA4] text-center py-6">
-                      Bu kanalda sabitlenmiş mesaj yok.
+                      No pinned messages in this channel.
                     </div>
                   ) : (
                     pinnedMessages.map((pm) => (
@@ -639,7 +639,7 @@ export function ChatArea({
                           </div>
                           <button
                             type="button"
-                            title="Sabitlemeyi kaldır"
+                            title="Unpin"
                             onClick={() => void onTogglePin(pm.id)}
                             className="text-[#949BA4] hover:text-[#FA777C] cursor-pointer"
                           >
@@ -660,7 +660,7 @@ export function ChatArea({
           <button
             type="button"
             onClick={onToggleMembers}
-            title="Üye Listesi"
+            title="Member List"
             className="text-[#B5BAC1] hover:text-white p-1.5 rounded hover:bg-[var(--hz-bg-hover)] cursor-pointer"
           >
             <Users className="w-5 h-5" />
@@ -677,7 +677,7 @@ export function ChatArea({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
               <BarChart3 className="w-3.5 h-3.5 text-[var(--hz-accent)]" />
-              Yeni Anket
+              New Poll
             </span>
             <button
               type="button"
@@ -692,7 +692,7 @@ export function ChatArea({
             maxLength={200}
             value={pollQuestion}
             onChange={(e) => setPollQuestion(e.target.value)}
-            placeholder="Anket sorusu (ör. Bu akşam ne oynayalım?)"
+            placeholder="Poll question (e.g. What should we play tonight?)"
             className="w-full bg-[var(--hz-bg-rail)] text-xs text-white rounded-md px-3 py-2 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
           />
           <div className="space-y-1.5">
@@ -707,7 +707,7 @@ export function ChatArea({
                       prev.map((v, i) => (i === idx ? e.target.value : v))
                     )
                   }
-                  placeholder={`Seçenek ${idx + 1}`}
+                  placeholder={`Option ${idx + 1}`}
                   className="flex-1 bg-[var(--hz-bg-rail)] text-xs text-white rounded-md px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-[var(--hz-accent)]"
                 />
                 {pollOptions.length > 2 && (
@@ -733,7 +733,7 @@ export function ChatArea({
                 className="flex items-center gap-1 text-xs text-[var(--hz-accent)] hover:underline cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Seçenek Ekle
+                Add Option
               </button>
             ) : (
               <span />
@@ -743,7 +743,7 @@ export function ChatArea({
               disabled={creatingPoll}
               className="px-3.5 py-1.5 rounded-md bg-[var(--hz-accent)] hover:bg-[var(--hz-accent-hover)] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
-              {creatingPoll ? 'Oluşturuluyor...' : 'Anketi Paylaş'}
+              {creatingPoll ? 'Creating...' : 'Post Poll'}
             </button>
           </div>
         </form>
@@ -759,7 +759,7 @@ export function ChatArea({
           >
             <span className="flex items-center gap-1.5">
               <BarChart3 className="w-3.5 h-3.5 text-[var(--hz-accent)]" />
-              Aktif Anketler ({polls.length})
+              Active Polls ({polls.length})
             </span>
             {pollsExpanded ? (
               <ChevronUp className="w-4 h-4 text-[#949BA4]" />
@@ -789,13 +789,13 @@ export function ChatArea({
                           {poll.question}
                         </div>
                         <div className="text-[10px] text-[#949BA4]">
-                          {poll.username} • {totalVotes} oy
+                          {poll.username} • {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
                         </div>
                       </div>
                       {canDeletePoll && (
                         <button
                           type="button"
-                          title="Anketi Sil"
+                          title="Delete Poll"
                           onClick={() => void onDeletePoll(poll.id)}
                           className="text-[#949BA4] hover:text-[#FA777C] p-0.5 cursor-pointer"
                         >
@@ -853,8 +853,8 @@ export function ChatArea({
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold text-[#B5BAC1]">
               {searching
-                ? 'Aranıyor...'
-                : `"${searchQuery}" için ${searchResults.length} sonuç`}
+                ? 'Searching...'
+                : `${searchResults.length} ${searchResults.length === 1 ? 'result' : 'results'} for "${searchQuery}"`}
             </span>
             <button
               type="button"
@@ -864,11 +864,11 @@ export function ChatArea({
               }}
               className="text-xs text-[#949BA4] hover:text-white cursor-pointer"
             >
-              Temizle
+              Clear
             </button>
           </div>
           {searchResults.length === 0 && !searching ? (
-            <div className="text-xs text-[#949BA4] py-2">Eşleşen mesaj bulunamadı.</div>
+            <div className="text-xs text-[#949BA4] py-2">No matching messages found.</div>
           ) : (
             <div className="space-y-1.5">
               {searchResults.map((sm) => (
@@ -903,7 +903,7 @@ export function ChatArea({
       >
         {loading ? (
           <div className="text-sm text-[#949BA4] py-8 text-center">
-            Mesajlar yükleniyor...
+            Loading messages...
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 px-2">
@@ -911,10 +911,10 @@ export function ChatArea({
               <Hash className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-bold text-white">
-              #{channel?.name ?? 'genel'} kanalına hoş geldin!
+              Welcome to #{channel?.name ?? 'general'}!
             </h3>
             <p className="text-sm text-[#949BA4] mt-1">
-              Bu kanalda henüz mesaj yok. İlk mesajı sen yaz.
+              No messages in this channel yet. Be the first to say hello.
             </p>
           </div>
         ) : (
@@ -936,7 +936,7 @@ export function ChatArea({
               <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity absolute right-2 -top-3 z-10 flex items-center gap-0.5 bg-[var(--hz-bg-sidebar)] border border-white/10 rounded-md px-1 py-0.5 shadow-lg">
                 <button
                   type="button"
-                  title="Tepki Ekle"
+                  title="Add Reaction"
                   onClick={(e) => {
                     e.stopPropagation();
                     setEmojiPickerMsgId(emojiPickerMsgId === msg.id ? null : msg.id);
@@ -947,7 +947,7 @@ export function ChatArea({
                 </button>
                 <button
                   type="button"
-                  title="Yanıtla"
+                  title="Reply"
                   onClick={() => setReplyingTo(msg)}
                   className="p-1 rounded text-[#B5BAC1] hover:text-white hover:bg-[var(--hz-bg-hover)] cursor-pointer"
                 >
@@ -955,7 +955,7 @@ export function ChatArea({
                 </button>
                 <button
                   type="button"
-                  title={msg.pinned ? 'Sabitlemeyi Kaldır' : 'Sabitle'}
+                  title={msg.pinned ? 'Unpin' : 'Pin'}
                   onClick={() => void onTogglePin(msg.id)}
                   className={`p-1 rounded hover:bg-[var(--hz-bg-hover)] cursor-pointer ${
                     msg.pinned ? 'text-[#FAA61A]' : 'text-[#B5BAC1] hover:text-white'
@@ -966,7 +966,7 @@ export function ChatArea({
                 {isOwn && (
                   <button
                     type="button"
-                    title="Düzenle"
+                    title="Edit"
                     onClick={() => {
                       setEditingId(msg.id);
                       setEditDraft(msg.content);
@@ -979,7 +979,7 @@ export function ChatArea({
                 {canDelete && (
                   <button
                     type="button"
-                    title="Sil"
+                    title="Delete"
                     onClick={() => void onDeleteMessage(msg.id)}
                     className="p-1 rounded text-[#B5BAC1] hover:text-[#FA777C] hover:bg-[var(--hz-bg-hover)] cursor-pointer"
                   >
@@ -1034,7 +1034,7 @@ export function ChatArea({
                     onClick={() => void saveEdit(msg.id)}
                     className="text-[#57F287] hover:underline flex items-center gap-0.5 cursor-pointer"
                   >
-                    <Check className="w-3 h-3" /> Kaydet (Enter)
+                    <Check className="w-3 h-3" /> Save (Enter)
                   </button>
                   <span>•</span>
                   <button
@@ -1042,7 +1042,7 @@ export function ChatArea({
                     onClick={() => setEditingId(null)}
                     className="hover:text-white cursor-pointer"
                   >
-                    İptal (Esc)
+                    Cancel (Esc)
                   </button>
                 </div>
               </div>
@@ -1052,7 +1052,7 @@ export function ChatArea({
                   {renderSafeMarkdown(msg.content)}
                   {msg.editedAt && (
                     <span className="text-[10px] text-[#949BA4] ml-1.5 select-none">
-                      (düzenlendi)
+                      (edited)
                     </span>
                   )}
                 </p>
@@ -1204,10 +1204,11 @@ export function ChatArea({
             <div className="flex items-center gap-1.5 min-w-0">
               <CornerUpLeft className="w-3.5 h-3.5 text-[var(--hz-accent)] shrink-0" />
               <span className="shrink-0">
+                Replying to{' '}
                 <strong className="text-white">
                   {replyingTo.displayName || replyingTo.username}
-                </strong>{' '}
-                kişisine yanıt veriliyor:
+                </strong>
+                :
               </span>
               <span className="truncate text-[#949BA4]">{replyingTo.content}</span>
             </div>
@@ -1234,7 +1235,7 @@ export function ChatArea({
               value={draft}
               onChange={(e) => handleDraftChange(e.target.value, e.target.selectionStart)}
               onKeyDown={handleKeyDown}
-              placeholder={`#${channel?.name ?? 'genel'} kanalına mesaj yaz...`}
+              placeholder={`Message #${channel?.name ?? 'general'}...`}
               className="flex-1 bg-transparent text-[#DBDEE1] placeholder-[#6D6F78] text-[15px] resize-none outline-none max-h-36 py-1"
             />
             <button

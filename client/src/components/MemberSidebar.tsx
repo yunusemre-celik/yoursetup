@@ -45,7 +45,7 @@ export function MemberSidebar({
             onCloseMobile?.();
           }
         }}
-        title={isSelf ? label : `${label} ile özel mesajlaş`}
+        title={isSelf ? label : `Direct message ${label}`}
         className={`group flex items-center justify-between gap-2 px-2 py-1.5 rounded-md transition-colors ${
           isActiveDm
             ? 'bg-[var(--hz-accent)]/25 ring-1 ring-[var(--hz-accent)]/50'
@@ -108,7 +108,7 @@ export function MemberSidebar({
     <aside className="w-60 bg-[var(--hz-bg-sidebar)] border-l border-black/20 flex flex-col h-full select-none shrink-0">
       <div className="h-12 px-4 flex items-center justify-between border-b border-black/25 shrink-0">
         <span className="text-xs font-semibold uppercase tracking-wider text-[#949BA4]">
-          Üyeler — {users.length}
+          Members — {users.length}
         </span>
         {onCloseMobile && (
           <button
@@ -124,7 +124,7 @@ export function MemberSidebar({
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4] px-2 mb-1.5">
-            Çevrimiçi — {online.length}
+            Online — {online.length}
           </div>
           <div className="space-y-1">
             {online.map((u) => renderUserRow(u, true))}
@@ -134,7 +134,7 @@ export function MemberSidebar({
         {offline.length > 0 && (
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[#949BA4] px-2 mb-1.5">
-              Çevrimdışı — {offline.length}
+              Offline — {offline.length}
             </div>
             <div className="space-y-1">
               {offline.map((u) => renderUserRow(u, false))}
