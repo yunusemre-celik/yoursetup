@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --hz-bg-rail: #1E1F22;
+  --hz-bg-sidebar: #2B2D31;
+  --hz-bg-chat: #313338;
+  --hz-bg-panel: #232428;
+  --hz-bg-input: #383A40;
+  --hz-bg-hover: #35373C;
+  --hz-accent: #5865F2;
+  --hz-accent-hover: #4752C4;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--hz-bg-chat);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Discord-like subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hz-bg-rail);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #111214;
+}

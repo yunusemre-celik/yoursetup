@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "${PORT:-3100}"
+      APP_NAME: "${APP_NAME:-YourSetup}"
+      DB_PATH: "${DB_PATH:-/app/data/app.db}"
+      CLIENT_DIST_PATH: /app/client/dist
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      LIVEKIT_PUBLIC_URL: "${LIVEKIT_PUBLIC_URL:-ws://localhost:7880}"
+    ports:
+      - "${APP_BIND_HOST:-127.0.0.1}:${PORT:-3100}:3100"
+    volumes:
+      - ./data:/app/data
+    networks:
+      - internal
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    network_mode: host
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
+networks:
+  internal:
+    driver: bridge

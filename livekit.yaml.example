@@ -1,0 +1,28 @@
+# Copy this file to `livekit.yaml` and replace the placeholder values before running Docker Compose.
+# `livekit.yaml` is gitignored so your server IP and domain stay private.
+
+port: 7880
+log_level: info
+
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  # Replace with your server's public IPv4 address (or set use_external_ip: true)
+  node_ip: YOUR_SERVER_PUBLIC_IP
+  use_external_ip: false
+  ips:
+    includes:
+      - YOUR_SERVER_PUBLIC_IP/32
+
+turn:
+  enabled: true
+  # Replace with the domain/subdomain pointing to LiveKit (e.g. rtc.example.com)
+  domain: rtc.example.com
+  udp_port: 3478
+  relay_range_start: 30000
+  relay_range_end: 40000
+  external_tls: false
+
+room:
+  empty_timeout: 300
+  max_participants: 12

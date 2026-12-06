@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Server-specific configs (IP, domain, reverse-proxy overrides)
+livekit.yaml
+docker-compose.override.yml
+Caddyfile
+
+# Runtime data & SQLite databases
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
